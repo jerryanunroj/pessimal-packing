@@ -1,0 +1,273 @@
+Verification record
+===================
+
+The commands and theorem names are explained in README.txt and ROADMAP.md.
+The two stages below answer different questions. The ordinary build proves
+the geometry and the sufficiency of the finite test. The full build also
+requires proofs of every range. The commands use the pinned toolchain.
+
+Ordinary build
+--------------
+
+    lake build Pessimal
+    lake env lean -DwarningAsError=true Audit.lean
+
+Build completed successfully (6564 jobs).
+Dependencies of Pessimal.Manuscript.theorem_one include [Pessimal.Averaging.H7.paired_transfer, Pessimal.Averaging.H7.paired_unique]
+Dependencies of Pessimal.Manuscript.theorem_one_by_windows include [Heptagon.family_optimal, Pessimal.Seven.unique]
+Dependencies of Pessimal.Manuscript.corollary include [Pessimal.Seven.local_double_all, Pessimal.Seven.local_construction]
+Dependencies of Pessimal.Manuscript.theorem_two_of_coverage include [Pessimal.Cert.Verified.closed_coverage, Pessimal.Cert.ClosedCoverage.area_bound, Pessimal.Cert.Marked.strict_range, Pessimal.Tests.exclusion, Pessimal.universal_from_strict_outer]
+Dependencies of Pessimal.Seven.Three.strict_if_long include [Heptagon.Local.Metrics.alternative, Heptagon.Local.flow_bound]
+Project modules: 315
+Theorem declarations including generated auxiliaries: 5307 (3928 distinct public names)
+Reachable declarations: 60371
+Axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Manuscript.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Manuscript.theorem_one_by_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Manuscript.corollary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Manuscript.theorem_two_of_finite_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Manuscript.theorem_two_of_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Manuscript.interval_of_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Averaging.H7.regular_heptagon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Averaging.H7.equality_everywhere' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Seven.regular_heptagon_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Seven.local_corollary_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Seven.Three.local_area_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Seven.Three.short_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Seven.Three.short_isometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Seven.Three.transfer_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Seven.Three.strict_if_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Seven.Three.ShortMinimum.contacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Seven.Three.ContactTriple.patterns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heptagon.ShortEdge.Balanced.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heptagon.ShortEdge.Table.table_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heptagon.ShortEdge.Table.coefficient_calculation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Body.dlDensity_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Body.two_inscribed_rectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Cert.octagon_checked' does not depend on any axioms
+'Pessimal.Paper.verified_of_roots' does not depend on any axioms
+'Pessimal.Cert.Verified.closed_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Paper.universal_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Paper.strict_infimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Paper.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Proof export of the ordinary build
+----------------------------------
+
+    sh check-exports.sh --bundled
+
+Lean {'githash': '0b77e12952ad39077d80d8bd6b66d601f225c321', 'version': '4.37.0-rc1'}
+SHA-256 of uncompressed export 1c0551ffcc0b5f02bf72cba2bad734f56bf43ecf59071bd5484517f998cba039
+Axioms ['Classical.choice', 'Quot.sound', 'propext']
+Found 3928 required theorems.
+
+The Lean kernel, leanchecker-paranoid, Nanoda, lean4lean, con-leche and
+con-ron accepted this export. It includes dependencies from the Lean
+distribution and Mathlib. It does not contain the large subdivision.
+
+The same test passed with sh check-exports.sh, exporting anew from the
+sources. The uncompressed exports agreed byte for byte. A fresh build
+of the portable sources also reproduced the main statements, the
+statements in Lemmas.lean and the dependency audit. It began with
+the pinned dependency sources and no compiled Lean modules in the
+build tree. We requested the Mathlib cache for the fifty direct
+imports listed in imports.txt and their dependencies.
+
+Controls
+--------
+
+    python3 kernel/refutations.py --work .sample
+
+PASS control tree accepted
+PASS kernel rejected false exclusion of the eight-point root
+PASS kernel rejected false exclusion of a twelve-point root
+PASS kernel rejected all weights zero
+PASS kernel rejected a tree used at the wrong root
+
+The same six checkers accepted an export of closedRange16, the
+complete eight-point subdivision, including the reduction steps.
+The sample directory was rejected as input to a full check.
+
+The six checkers also accepted the five-piece export of block 4258
+in the twelve-point part, with 11,995 rows. The separate leanchecker
+replay of this block from its module succeeded. Neither this block
+nor the eight-point calculation uses any axioms.
+
+The six programs also accepted the complete proof of closedRange15,
+the shortest twelve-point range. Its eight pieces contain 20,222 rows.
+The export includes the proofs joining them and has no axioms.
+
+SHA-256 of the closedRange15 export
+    4a94acd57cd4cf04abd3dff7a144d14c6bc965e443ce9285501da1924a630d05
+
+Further controls during development
+
+- The graph check rejected a repeated child in an upper tree.
+- Replacing the proof of a joining implication by its proposition
+  caused both Lean and Nanoda to fail the check.
+- A rehearsal used five finished ranges and twelve explicit premises.
+  Its axiom list had only the usual three names. The two type checks
+  in statements.sh both rejected those conditional conclusions.
+- The term comparison in Section 7 of README.txt passed on ranges 1,
+  15 and 16. A different step plan was rejected. On the rehearsal,
+  changing a subtree digest, interchanging a type and proof, replacing
+  a joining proof or reversing two premises broke the comparison.
+
+The reference subdivision
+-------------------------
+
+The original records have sixteen copies of the eight-point tree. The
+Lean calculation uses it once, as range 16. The seven coordinates of a
+box range over real numbers. The integers stored at its endpoints are
+in units of 2^(-22).
+
+The 8,554 generated sources and data files matched the reference partition.
+Reassembling the subtrees recovered the recorded choices byte for byte.
+The separate reader counts are in ../universal/results.txt.
+
+Range    Blocks    Pieces      Splits   Geometric   Weighted        Rows     Cap rows
+    0         5        69      101855         863     100993      178397          229
+    1        16       249      263179        1699     261481      642710         6334
+    2        43       649      578052        3034     575019     1714952        37296
+    3        95      1420     1116020        3543    1112478     3837145       124123
+    4       188      2818     1942112        3819    1938294     7588911       307883
+    5       310      4556     2881126        4882    2876245    12522871       629528
+    6       498      7387     4247410        5871    4241540    20124604      1308195
+    7       770     11402     6097331        6415    6090917    31092029      2827056
+    8       925     13385     6944685        3700    6940986    37375814      3750464
+    9       708     10176     5431539        1505    5430035    28646584      2147205
+   10       412      5865     3408736         213    3408524    16627595       772961
+   11       194      2741     1763345          66    1763280     7831691       223369
+   12        68       944      694918          10     694909     2734251        26086
+   13        21       279      228651           0     228652      811898         2907
+   14         5        59       55015           0      55016      169969          217
+   15         1         8        9145           0       9146       20222          151
+   16         1         1          18           8         11          11            0
+Total      4260     62008    35763137       35628   35727526   171919654     12164004
+
+Full build
+----------
+
+The ordinary geometric build and the proof modules above use the same
+Lean revision. The large blocks were checked on Linux x86-64. The
+read-back and assembly used macOS arm64. Every received file was
+compared with its recorded digest.
+
+A source scan of the 323 Lean files in the distribution, the 4,281
+Lean files in the proof directory and the worker template found no
+sorry, admit or native_decide. The dependency and axiom checks are
+separate from this text search.
+
+Checked 15,237,418 proof declarations in 4,260 blocks.
+Checked 61,992 proof declarations joining 62,008 pieces in 17 ranges.
+Replayed the 17 joining modules, Forest and Complete with leanchecker.
+
+The worker times recorded for the 4,259 twelve-point blocks total
+3,920.6 hours. The median block took 55.7 minutes. These are elapsed
+times summed across concurrent workers. They exclude interrupted
+attempts, the ordinary Lake build, joins and separate checks.
+
+Axiom reports from the full build
+---------------------------------
+
+'closedRange0' does not depend on any axioms
+'closedRange1' does not depend on any axioms
+'closedRange2' does not depend on any axioms
+'closedRange3' does not depend on any axioms
+'closedRange4' does not depend on any axioms
+'closedRange5' does not depend on any axioms
+'closedRange6' does not depend on any axioms
+'closedRange7' does not depend on any axioms
+'closedRange8' does not depend on any axioms
+'closedRange9' does not depend on any axioms
+'closedRange10' does not depend on any axioms
+'closedRange11' does not depend on any axioms
+'closedRange12' does not depend on any axioms
+'closedRange13' does not depend on any axioms
+'closedRange14' does not depend on any axioms
+'closedRange15' does not depend on any axioms
+'closedRange16' does not depend on any axioms
+'Pessimal.Cert.verified' does not depend on any axioms
+'Pessimal.Seven.regular_heptagon_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Seven.local_corollary_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Certified.finite_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Certified.area_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Certified.universal_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Certified.packing_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Certified.density_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Certified.strict_infimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Certified.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Certified.theorem_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Certified.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pessimal.Certified.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+PASS. Both theorems, the local corollary and the strict bound on the infimum have been checked.
+
+Additional checks
+-----------------
+
+The final import checked the types of Cert.verified and Certified.paper
+against the unconditional statements. The independent range comparison
+used a fresh extraction of the sources. Four blocks were also built
+locally. The exports of ranges 0, 1, 2, 15 and 16 matched this second
+assembly, including all 976 pieces.
+
+As a separate sample, con-leche accepted the complete range proofs
+for ranges 0, 1, 15 and 16, and one block from each of the other
+thirteen ranges. The selected block numbers in increasing order were
+
+    49, 83, 247, 451, 967, 1412, 2396, 3314, 3790, 4044, 4209, 4248, 4255
+
+Independent checks in parts
+----------------------------
+
+Nanoda accepted all 4,260 block exports with no permitted axioms. Each
+included all dependencies of its pieces. Re-exporting every block on
+macOS with the ordinary project produced the same SHA-256 digests as
+the checker inputs. See kernel/blocks.sha256.
+
+SHA-256 of the list of block digests
+    4987196dae425e7fdd74e53d2e9fae79f4abe2db9940b4a7b24d611bc2bbe611
+
+For a second pass with Lean's own kernel, we used leanchecker
+--from-export. Each invocation started with the dependencies in one
+export. It accepted all 4,260 files. Their digests matched the
+corresponding inputs to Nanoda.
+
+The six checkers used on the ordinary build also accepted the export
+of 62,003 implications for the joining proofs. Each step takes as premises
+the earlier pieces or steps it cites. See Section 6 of README.txt for
+the substitution test and the role of these additional checks. This
+was a separate verification of the parts. The check of their complete
+assembly as one unconditional theorem used Lean.
+
+SHA-256 of the export of the joining implications
+    735116feb55bbf9e1c4c6df95bc34e64ec97908dd38fce87e9c6d4df906a2806
+
+Complete proof export
+---------------------
+
+The optional file complete.ndjson.zst contains the theorem with all
+dependencies, including all 62,008 pieces. The assembly on Linux
+used the same block modules and the same sources for the joins. Its
+axiom reports agreed with the macOS assembly. We read back the exact
+conclusion of Certified.paper from the resulting export. This last
+inspection checks its contents and statement. It is separate from
+the proof replays described above.
+
+Compressed bytes 11,239,912,523
+SHA-256 of the compressed file
+    2029dc3ded9c4da36760aa20719cbb1e64fd21ef40d0288e2d05776b3173fcff
+SHA-256 of the uncompressed export
+    56c53ef46c02ace46a542e8591af1f886222fc17bc8f1fec1b220b3bacf2a2c4
+
+We ran kernel/compare.py as described in Section 7 of README.txt on
+the complete export, the joining implications and fresh exports of
+all 4,260 blocks. The comparison matched 15,237,418 block proofs
+and 54,837 global declaration records. Substituting the cited results
+back into all 62,003 joining implications recovered the statements
+and proof terms in the assembled file. A second comparison using
+saved inventories gave the same counts and digests.
+
+These comparisons use structural hashes. The separate kernel runs
+described above checked the proofs.

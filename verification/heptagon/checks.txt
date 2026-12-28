@@ -1,0 +1,42 @@
+== geometry.py ==
+PASS model, two area rows, long sides, midpoint estimate and contact angles.
+== scalars.py ==
+PASS transfer and height bounds.
+== patterns.py ==
+PASS nine contact patterns and eighteen orientation triangles.
+== coefficients.py ==
+Pattern   Triangles  Polynomials   Zeros   Positive bound in millionths
+333           1          8        12     285124
+243           1          1         0     248337
+423           1          8        12     285124
+133           3          8         5     248337
+223           6         48        32     30086
+241           2          2         0     374346
+421           2          6         5     295402
+113           1          2         1     295402
+221           1          4         4     60107
+PASS 18 triangles, 87 polynomials, 3132 coefficients, 71 exact zeros.
+PASS slope test on the edge b=0 of the starred triangle.
+== independent.py ==
+Independent reconstruction. Minima below are rounded for display.
+333        12     0.28512422
+243         0     0.24833736
+423        12     0.28512422
+133         5     0.24833736
+223        32     0.03008670
+241         0     0.37434674
+421         5     0.29540206
+113         1     0.29540206
+221         4     0.06010764
+PASS 18 triangles, 3132 coefficients, 71 model zeros.
+== compare.py ==
+Individual coefficient containment checked: 3132 maximum primary width 892083 units of 10^-14
+== identities.py ==
+Slide and inscribed parallelogram checks passed
+Midpoint and gap differential checks passed
+Closure checks passed
+Area check passed
+Half-angle check passed
+Shifted intersections match direct minimization on the entire slide
+The projection of the vertex W-n_4 is the shifted base midpoint
+All six cyclic and reflected model values vanish modulo the cubic

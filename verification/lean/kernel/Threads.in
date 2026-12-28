@@ -1,0 +1,21 @@
+module
+public import Certificate.Tree
+meta import Parallel
+meta import Lean
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+set_option Elab.async false
+
+open Lean
+run_cmd Lean.Elab.Command.liftCoreM do
+  let ctx ← read
+  let st ← get
+  let batches : List (List Nat) := @BATCHES@
+  let tasks ← batches.mapM fun ids => IO.asTask (prio := .dedicated) do
+    for id in ids do
+      PackingProof.runOne ctx st @DIRECTORY@ @LIMIT@ id
+  for task in tasks do
+    match task.get with
+    | .ok () => pure ()
+    | .error e => throwError "module build failed: {e}"

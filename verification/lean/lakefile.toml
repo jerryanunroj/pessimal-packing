@@ -1,0 +1,56 @@
+name = "pessimal"
+version = "1.0.0"
+defaultTargets = ["Pessimal"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
+
+[[lean_lib]]
+name = "Heptagon"
+
+[[lean_lib]]
+name = "KernelH"
+
+[[lean_lib]]
+name = "Packing"
+
+[[lean_lib]]
+name = "Universal"
+
+[[lean_lib]]
+name = "Certificate"
+
+[[lean_lib]]
+name = "Near"
+
+[[lean_lib]]
+name = "Example"
+
+[[lean_lib]]
+name = "Tests"
+
+[[lean_lib]]
+name = "Comparison"
+
+[[lean_lib]]
+name = "Pessimal"
+
+[[lean_lib]]
+name = "Three"
+
+[[lean_lib]]
+name = "Averaging"
+
+[[lean_lib]]
+name = "Manuscript"
+
+[[lean_lib]]
+name = "PeriodicStars"
+
+[[lean_lib]]
+name = "PeriodicArea"
+
+[[lean_lib]]
+name = "PeriodicMesh"

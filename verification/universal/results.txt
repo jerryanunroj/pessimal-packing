@@ -1,0 +1,71 @@
+The universal packing bound at T = 22/25
+========================================
+
+These commands use Apple Clang 21.0.0, C++20, -O3 and -ftrapv, and
+XZ Utils 5.8.4 for compressed data. The saved run regenerates the
+choices, compresses them and verifies each file. All sixteen compressed
+files matched the reference hashes. The runs gave identical counts in
+each part. Scheduling can change the order of the reports.
+
+    python3 stream.py --save ../../new-certificates --jobs 3
+    python3 stream.py --read ../../certificates --jobs 3 --sanitize
+    python3 stream.py --jobs 3
+    python3 stream.py --jobs 3 --sanitize
+
+Reports in part order
+---------------------
+PASS part=0 nodes=203748 geometric=871 bundles=101004 rows=178408 upper=229 max_rows=6 depth=27
+PASS part=1 nodes=526396 geometric=1707 bundles=261492 rows=642721 upper=6334 max_rows=9 depth=28
+PASS part=2 nodes=1156142 geometric=3042 bundles=575030 rows=1714963 upper=37296 max_rows=10 depth=29
+PASS part=3 nodes=2232078 geometric=3551 bundles=1112489 rows=3837156 upper=124123 max_rows=10 depth=30
+PASS part=4 nodes=3884262 geometric=3827 bundles=1938305 rows=7588922 upper=307883 max_rows=11 depth=32
+PASS part=5 nodes=5762290 geometric=4890 bundles=2876256 rows=12522882 upper=629528 max_rows=12 depth=35
+PASS part=6 nodes=8494858 geometric=5879 bundles=4241551 rows=20124615 upper=1308195 max_rows=12 depth=37
+PASS part=7 nodes=12194700 geometric=6423 bundles=6090928 rows=31092040 upper=2827056 max_rows=12 depth=39
+PASS part=8 nodes=13889408 geometric=3708 bundles=6940997 rows=37375825 upper=3750464 max_rows=12 depth=39
+PASS part=9 nodes=10863116 geometric=1513 bundles=5430046 rows=28646595 upper=2147205 max_rows=12 depth=39
+PASS part=10 nodes=6817510 geometric=221 bundles=3408535 rows=16627606 upper=772961 max_rows=12 depth=35
+PASS part=11 nodes=3526728 geometric=74 bundles=1763291 rows=7831702 upper=223369 max_rows=11 depth=31
+PASS part=12 nodes=1389874 geometric=18 bundles=694920 rows=2734262 upper=26086 max_rows=10 depth=27
+PASS part=13 nodes=457340 geometric=8 bundles=228663 rows=811909 upper=2907 max_rows=10 depth=24
+PASS part=14 nodes=110068 geometric=8 bundles=55027 rows=169980 upper=217 max_rows=10 depth=21
+PASS part=15 nodes=18328 geometric=8 bundles=9157 rows=20233 upper=151 max_rows=8 depth=17
+Verified T=22/25 across all 16 parts. 71526846 nodes, 35748 geometric leaves, 35727691 bundles, 171919819 rows including 12164004 upper bounds, max bundle size 12, max depth 39.
+
+There are 32 roots and 35,763,407 splits. Each part includes the same
+eight-point tree with 18 splits, 8 geometric exclusions, 11 weighted
+leaves and 11 rows. Omitting the fifteen repetitions leaves 17 roots,
+35,763,137 splits, 35,628 geometric exclusions, 35,727,526 weighted
+leaves and 171,919,654 rows. These are the counts used by Lean.
+
+The Swift verification uses the same records. See swift-results.txt.
+The file transcript.sha256 records the hashes relative to the project
+root. These describe the reference run. Other valid choices can have
+different counts.
+
+Additional tests
+----------------
+    python3 identities.py
+    python3 rounding.py
+    python3 audit.py
+    python3 rejections.py ../../certificates
+    python3 samples.py ../../certificates --jobs 2
+
+PASS two polygon areas, four added triangles, eight turns, scalar bounds.
+PASS D=5/3, one feasible row with all single-cap bounds, two incompatible rows.
+PASS odd upper endpoint, x rounded up to 2097153 in grid units.
+PASS 1089 root and box comparisons against rational arithmetic.
+PASS 126042 rational row evaluations in 168 boxes, including 19608 cap bounds.
+PASS valid transcript accepted
+PASS empty input rejected
+PASS missing last byte rejected
+PASS trailing data rejected
+PASS wrong root rejected
+PASS geometric exclusion at root rejected
+PASS out-of-range edge rejected
+PASS zero weight rejected
+PASS invalid mode rejected
+PASS too many rows rejected
+PASS missing leaf rejected
+PASS out-of-range weight rejected
+PASS extracted data from all 16 parts.

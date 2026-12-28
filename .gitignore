@@ -1,0 +1,43 @@
+# Local research archive, drafts and optional large proof data
+/archive/
+/work/
+/pessimal-packing.zip
+/certificates/
+/new-certificates/
+
+# Article build products
+/.build/
+/build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Lean dependencies, generated modules and proof replays
+.lake/
+/verification/lean/.proof/
+/verification/lean/.sample/
+/verification/lean/.replay/
+/verification/lean/.steps/
+/verification/lean/.steps16/
+*.olean
+*.olean.private
+*.olean.server
+*.ilean
+*.ir
+*.ir.sig
+*.ndjson
+*.ndjson.zst
+
+# Local tools and caches
+__pycache__/
+*.py[cod]
+*.o
+.DS_Store
+._*
+.env
+.venv/

@@ -1,0 +1,2970 @@
+\documentclass[mnsc,nonblindrev]{informs3}
+
+\OneAndAHalfSpacedXI
+
+\let\proof\relax
+\let\endproof\relax
+\let\theoremstyle\relax
+\usepackage[utf8]{inputenc}
+
+% Use the native six-point Computer Modern script fonts in ten-point notes.
+\DeclareMathSizes{10}{10}{6}{5}
+\DeclareFontShape{OT1}{cmr}{bx}{sc}{<->ssub * cmr/bx/n}{}
+\ifdefined\pdfgentounicode
+  \input glyphtounicode
+  % Preserve math operators and large delimiters when copying from the PDF.
+  \InputIfFileExists{glyphtounicode-cmex.tex}{}{}
+  \pdfglyphtounicode{tfm:msbm10/R}{211D}
+  \pdfglyphtounicode{tfm:msbm10/Z}{2124}
+  \pdfgentounicode=1
+\fi
+\usepackage{amssymb,amsmath,amsthm,amsbsy}
+
+\makeatletter
+\gdef\th@TH{%
+  \def\theorem@headerfont{\normalfont\TheoremHeaderFont}%
+  \thm@preskip=6pt plus 3pt minus 2pt\relax
+  \thm@postskip=6pt plus 3pt minus 2pt\relax
+  \if@MOOR\labelsep1em\else\labelsep0.5em\fi
+  \def\@begintheorem##1##2[##3]{\normalfont\TheoremTextFont
+    \def\@tempa{##3}%
+    \item[\if@OPRE\else\hspace*{1em}\fi\hskip\labelsep
+      \theorem@headerfont ##1\ ##2%
+      \ifx\@tempa\@empty .\else\ {\bfseries(##3)}.\fi]}%
+}
+\gdef\th@EX{%
+  \def\theorem@headerfont{\normalfont\ExampleHeaderFont}%
+  \thm@preskip=6pt plus 3pt minus 2pt\relax
+  \thm@postskip=6pt plus 3pt minus 2pt\relax
+  \if@MOOR\labelsep1em\else\labelsep0.5em\fi
+  \def\@begintheorem##1##2[##3]{\normalfont\ExampleTextFont
+    \def\@tempa{##3}%
+    \item[\if@OPRE\else\hspace*{1em}\fi\hskip\labelsep
+      \theorem@headerfont ##1\ ##2%
+      \ifx\@tempa\@empty .\else\ {(##3)}.\fi]}%
+}
+\makeatother
+
+\usepackage{mathtools}
+\usepackage{natbib}
+\bibpunct[, ]{(}{)}{,}{a}{}{,}%
+\def\bibfont{\small}%
+\def\bibsep{\smallskipamount}%
+\def\bibhang{24pt}%
+\def\newblock{\ }%
+\def\BIBand{and}%
+
+\EquationsNumberedThrough
+\MANUSCRIPTNO{}
+
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+\usetikzlibrary{arrows.meta,positioning,calc,patterns,decorations.pathreplacing}
+\definecolor{navy}{RGB}{26,71,131}
+\definecolor{rust}{RGB}{166,64,22}
+\definecolor{teal}{RGB}{0,105,94}
+
+\hypersetup{
+  bookmarksnumbered=true,
+  colorlinks=true,
+  linkcolor={red!50!black},
+  citecolor={blue!50!black},
+  urlcolor={blue!50!black},
+  pdftitle={The Packing Density of the Regular Heptagon and a Universal Lower Bound},
+  pdfauthor={Jerry Anunrojwong},
+  pdfsubject={Congruent packings of planar convex bodies},
+  pdfkeywords={packing density, regular heptagon, double lattice, convex geometry}
+}
+\urlstyle{same}
+
+\allowdisplaybreaks[1]
+
+\theoremstyle{TH}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{EX}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+
+% informs3 leaves little room for floats at this spacing.
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.6}
+\renewcommand{\floatpagefraction}{.78}
+\renewcommand{\textfraction}{.1}
+
+% Heading and code spacing within the article.
+\newcommand{\proofhead}[1]{\par\addvspace{2pt}\noindent\textit{#1}\enspace\ignorespaces}
+\BeforeBeginEnvironment{verbatim}{\par\smallskip\begingroup\SingleSpacedXI\small}
+\AfterEndEnvironment{verbatim}{\endgroup\par\smallskip}
+% Figures, cross-references and notation.
+\colorlet{ink}{navy!75!black}
+\colorlet{lake}{teal}
+\colorlet{steel}{black!70}
+\colorlet{sky}{navy!10}
+\colorlet{mint}{teal!16}
+\colorlet{ochre}{rust}
+\colorlet{saffron}{rust!10!white}
+\newcommand{\fignote}[1]{\par\smallskip\begin{minipage}{\textwidth}\footnotesize
+  \emph{Note.} #1\end{minipage}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\crefname{lemma}{lemma}{lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{proposition}{propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\emergencystretch=1em
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+
+% Notation and diagrams.
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\dl}{\delta_{\mathrm{DL}}}
+\newcommand{\area}{\mathcal A}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\ind}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\hep}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[draw=#4,fill=#5,line join=round,line width=.6pt]
+      (#3:1) \foreach \j in {1,...,6} {-- ({#3+360*\j/7}:1)} -- cycle;
+  \end{scope}}
+\newcommand{\dimx}[4]{\draw[steel,|-|,thin] (#1,#3)--(#2,#3)
+   node[fill=white,midway,inner sep=1.5pt,text=ink] {#4};}
+\newcommand{\dimy}[4]{\draw[steel,|-|,thin] (#3,#1)--(#3,#2)
+   node[fill=white,midway,inner sep=1.5pt,text=ink,rotate=90] {#4};}
+\newcommand{\markpt}[1]{\node[fill=ink,circle,inner sep=0pt,minimum size=3.4pt] at (#1) {};}
+\begin{document}
+\RUNAUTHOR{Anunrojwong}
+\RUNTITLE{The Regular Heptagon and a Universal Packing Bound}
+
+\TITLE{The Packing Density of the Regular Heptagon\\and a Universal Lower Bound}
+
+\ARTICLEAUTHORS{%
+\AUTHOR{Jerry Anunrojwong}
+\AFF{Yale School of Management, \EMAIL{jerry.anunrojwong@yale.edu}}
+}
+
+\ABSTRACT{%
+Which convex body leaves the most space empty when packed as densely
+as possible in the plane? The regular heptagon is conjectured to do so.
+We prove that its packing density is \(0.892690686\ldots\) and that
+every plane convex body admits a double-lattice packing of density at
+least \(22/25=0.88\). For the heptagon the double lattice of Kuperberg
+and Kuperberg is optimal among all packings and is the unique doubly
+periodic maximizer up to congruence. A theorem of Kallus then gives
+local minimality of the heptagon among convex bodies. In the optimal
+packing a triangle of neighboring centers has the same area as a
+rectangle inscribed in one heptagon. Three touching heptagons can
+form a smaller triangle. Sliding a contact shows how much area to
+transfer across an edge to make up the deficit. For the universal
+bound we use overlap with translates to inscribe two rectangles
+with interchanged side lengths in affine coordinates. Their corners
+give a polygon of known area. Testing several directions together forces
+additional area outside the polygon. Both proofs are computer-assisted.
+We formalize the two theorems and the local corollary in Lean.}
+\KEYWORDS{packing density, regular heptagon, double lattice, convex geometry
+\endgraf\vskip5pt\noindent\textit{Lean formalization:}\enskip
+\url{https://github.com/jerryanunroj/pessimal-packing}}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+How much of the plane can we cover with congruent copies of a convex
+body if their interiors must be disjoint? Squares leave no space empty.
+Disks of radius one, placed at the points of a triangular lattice of
+spacing two, cover \(\pi/\sqrt{12}\), or about \(90.69\%\), of the plane.
+Can we do as well with every convex body?
+
+The regular heptagon gives a negative answer. We prove that even its
+densest packing covers only \(89.269\ldots\%\) of the plane. We also
+show that every convex body can cover at least \(88\%\).
+
+A \emph{convex body} is a compact convex subset of the plane with
+nonempty interior. A packing of \(K\) consists of congruent copies
+with disjoint interiors. We allow translations, rotations and
+reflections. Write \(|K|\) for area and \(B_R\) for the disk of
+radius \(R\) centered at the origin. Taking the supremum over all
+packings \(\mathcal P\) of \(K\) gives its \emph{packing density}
+\[
+ \delta(K)=\sup_{\mathcal P}\limsup_{R\to\infty}
+        \frac{|B_R\cap\bigcup_{K'\in\mathcal P}K'|}{\pi R^2}.
+\]
+
+One way to pack a body without central symmetry is to place one copy at
+every point of a lattice, then fit a second lattice of copies turned
+through \(180^\circ\) into the space between them. More precisely,
+a \emph{double lattice} gives the two families
+\[
+           K+\lambda,\qquad -K+w+\lambda,\qquad \lambda\in\Lambda ,
+\]
+where \(\Lambda\) is a plane lattice and \(w\) is a fixed vector.
+Write \(\dl(K)\) for the supremum of the densities of such packings.
+\citet[p.~394]{KK} asked whether some double lattice is optimal among
+all packings of a regular \(n\)-gon for each odd \(n\ge5\).
+\citet{HK} proved this for \(n=5\). We prove it for \(n=7\), with
+the packing of \citet{KK} shown in \Cref{fig:two}. Let \(H\) be
+a regular heptagon.
+
+\begin{theorem}[Regular heptagon]\label{thm:hept}
+Put \(u=\cos(\pi/7)\). Then
+\[
+ \delta(H)=\dl(H)=\rho:=
+       \frac{2}{97}(-111+492u-356u^2)=0.892690686126508\ldots .
+\]
+Up to congruence, the packing in \Cref{fig:two} is the only doubly
+periodic packing attaining this density.
+\end{theorem}
+
+A packing is doubly periodic if it has two linearly independent periods.
+This qualification matters for uniqueness, since deleting a single
+copy leaves the density unchanged. The upper bound holds even if the
+center of the observing disk moves arbitrarily with \(R\).
+
+For an arbitrary convex body, \citet{KK} proved that a double lattice
+can always cover at least \(\sqrt3/2=0.866025\ldots\) of the plane.
+\citet{Doheny} showed that this constant can be increased. We obtain
+the following explicit bound.
+
+\begin{theorem}[Universal bound]\label{thm:universal}
+Every plane convex body \(K\) admits a double-lattice packing of density
+at least \(22/25\).
+\end{theorem}
+
+Thus, with both infima taken over all plane convex bodies,
+\begin{equation}\label{eq:gap}
+       \frac{22}{25}\ <\ \inf_K\dl(K)\ \le\ \inf_K\delta(K)\
+               \le\ \delta(H)=\rho .
+\end{equation}
+The strict inequality follows from the finite number of strict
+comparisons in the proof (\Cref{sec:open}).
+\citet{Kallus} conjectured that the first infimum is \(\dl(H)\).
+By \Cref{thm:hept}, his conjecture would give the same answer for the
+second. The sharp universal value remains open. We do obtain the
+local conclusion for unrestricted packings posed in
+\citet[Section~4]{Kallus}.
+
+\begin{corollary}\label{cor:local}
+For every convex body \(K\) sufficiently close to \(H\) in Hausdorff
+distance, \(\delta(K)\ge\delta(H)\). The inequality is strict unless
+\(K\) is an affine image of \(H\).
+\end{corollary}
+\begin{proof}
+Center \(H\) at 0. Hausdorff closeness gives
+\((1-\varepsilon)H\subseteq K\subseteq(1+\varepsilon)H\)
+for small \(\varepsilon\), by comparing support functions.
+\citet[Section~2]{Kallus} proved that then \(\dl(K)\ge\dl(H)\),
+with equality only for affine images. Thus
+\(\delta(K)\ge\dl(K)\ge\dl(H)=\delta(H)\).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{scope}[scale=1.19]
+  \def\dd{1.900968868}\def\xx{1.032921632}\def\yy{1.612520300}
+  \begin{scope}
+  \clip (-2.33,-2.13) rectangle (4.07,2.13);
+  \foreach \i in {-2,-1,0,1,2,3}{%
+    \hep{\i*\dd}{0}{0}{ink}{sky}
+    \foreach \j in {-1,1}{\hep{\xx+\i*\dd}{\j*\yy}{180}{lake}{mint}}
+  }
+  \draw[ink!60,densely dashed] (-2.4,0)--(4.1,0);
+  \draw[lake!85,densely dashed] (-2.4,\yy)--(4.1,\yy);
+  \draw[lake!85,densely dashed] (-2.4,-\yy)--(4.1,-\yy);
+  \draw[ochre,line width=.95pt,fill=rust,fill opacity=.13]
+    (0,0)--(\dd,0)--(\xx,\yy)--cycle;
+  \foreach \x/\y/\s/\pos in {0/0/U/below,\dd/0/V/below,\xx/\yy/W/above}{
+    \fill[ink] (\x,\y) circle(1.45pt);
+    \node[\pos=2.2pt,inner sep=1.1pt,text=ink] at (\x,\y) {\(\s\)};}
+  \foreach \i in {0,-1}\foreach \j in {-1,1}
+     {\fill[ochre] ({(\xx+\i*\dd)/2},{\j*\yy/2}) circle(1.7pt);}
+  \node[text=ochre,fill=saffron,rounded corners=1pt,inner sep=1.2pt] at (1.01,1.04) {\(A\)};
+  \node[above,text=ochre,inner sep=1.3pt] at (.68,.015) {\(d\)};
+  \draw[steel,|-|] (3.30,0)--(3.30,\yy)
+     node[midway,fill=white,inner sep=1pt,text=ink] {\(Y\)};
+  \end{scope}
+\end{scope}
+\begin{scope}[shift={(7.95,0)},scale=2.28]
+  \hep{0}{0}{0}{ink}{sky}
+  \draw[ochre,line width=.95pt,fill=saffron]
+    (-.43402362,-.80626015) rectangle (.51646082,.80626015);
+  \foreach \x in {-.43402362,.51646082}\foreach \y in {-.80626015,.80626015}
+     {\fill[ochre] (\x,\y) circle(.98pt);}
+  \draw[ink,densely dashed] (-.90096887,0)--(1,0);
+  \markpt{0,0}
+  \node[below,text=ink,inner sep=4pt] at (0,0) {\(U\)};
+  \node[text=ochre] at (.04,.41) {\(A\)};
+  \dimx{-.43402362}{.51646082}{-1.06}{\(d/2\)}
+  \dimy{-.80626015}{.80626015}{1.13}{\(Y\)}
+\end{scope}
+\end{tikzpicture}
+\caption{A Triangle of Centers and an Inscribed Rectangle of the Same Area}
+\label{fig:two}
+\fignote{Adjacent rows differ by a half-turn. The four dots on the
+heptagon at \(U\) are the midpoints of the segments from \(U\) to its four
+neighbors in the rows above and below. On the right we join the dots.
+Both shaded regions have area \(A=dY/2\).}
+\end{figure}
+
+\subsection{Why the Same Area Occurs Twice}
+Consider one heptagon in \Cref{fig:two}. Within a row the centers are
+\(d\) apart, and the distance between rows is \(Y\). Thus each heptagon
+has \(dY\) units of area to itself, including its share of the gaps.
+The triangle of centers \(UVW\) has half that area, say \(A\).
+The same number can be read off a single copy. Each of the four
+neighbors in the rows above and below is a reflection of the heptagon
+at \(U\) through a point on its boundary. These four points form a
+rectangle of width \(d/2\) and height \(Y\).
+
+The triangle suggests how to prove an \emph{upper} bound. Join neighboring
+centers in an arbitrary packing to make triangles. There are twice as
+many triangles as centers, apart from boundary effects, so it suffices
+to prove that the average triangle has area at least \(A\).
+
+The rectangle suggests how to prove a \emph{lower} bound. Its horizontal
+sides are half as long as a longest horizontal chord. For any convex
+body, slide such a half-length segment as far as it will go in each
+of the two transverse directions, allowing it to shift along its own
+line. The two extreme positions give opposite sides of a parallelogram.
+Using its corners as centers of reflection gives a packing that uses
+twice its area per copy. So to pack \(K\) with density at least \(22/25\) it
+suffices to find such a parallelogram of area at most \(25|K|/44\).
+
+\subsection{Outline of the Proofs}
+\paragraph{Why one triangle can be too small.}
+There are triangles of three touching heptagons with area less than
+\(A\). In fact we can make one by moving the centers \(V\) and \(W\)
+in \Cref{fig:two} while keeping all three contacts. The triangle
+on the other side of \(UV\) can keep all three of its contacts too. The rectangle
+inside the heptagon becomes a parallelogram. Its area is exactly
+the average of the two triangle areas, and it increases quadratically
+with the slide. The two triangles differ from this average by opposite
+amounts, each linear in the slide. These amounts tell us how much
+area to transfer across the edge.
+
+How can one choose a transfer without knowing the triangle on
+the other side of the edge? For short edges the answer will depend
+only on the two heptagons at the endpoints.
+\Cref{sec:areas,sec:transfer} define the transfer and handle
+triangles with a long side. For triangles with three short sides,
+\Cref{sec:motion} shows that a minimum of the corrected area requires
+three contacts. For fixed orientations this leaves a single slide. We bound
+each transfer below by the smaller of two affine functions. For
+each choice the corrected area is quadratic on the slide. We find
+its minimum by making three lines through shifted edge midpoints
+concurrent. This leaves just two orientation variables. We use
+the model slide to choose the slopes of the affine functions for
+all nine contact patterns. In \Cref{sec:patterns,sec:signs} we
+bound the resulting expressions from below by polynomials of
+degree seven and check their coefficients.
+
+\paragraph{Why one direction can be insufficient.}
+If no direction gave the desired packing of \(K\), every
+half-length parallelogram would have to be large. What would this
+tell us about \(K\)? We use the area of overlap
+of \(K\) with two translates to choose a pair of directions
+(\Cref{sec:rectangles}). In suitable affine coordinates we obtain
+two inscribed rectangles, one \(1\) by \(D\), the other \(D\) by \(1\).
+For fixed \(D\) the area of their convex hull is independent of their
+relative positions.
+So is the area of a larger polygon obtained, when \(D<2\), by adding
+four more boundary points.
+
+There is little room between the polygon and the boundary. A further
+direction can give a poor packing only if enough area lies outside
+certain edges of the polygon. Different directions may require this
+extra area in different places. In the example in \Cref{sec:twoexample}
+one direction requires at least ten elevenths of the available area,
+and a second direction requires as much again at a disjoint set of
+edges.
+
+\paragraph{Where we use a computer.}
+After the construction in \Cref{sec:common} the two proofs can be
+read separately. In the first the main calculation checks the signs
+of \(3{,}132\) coefficients (\Cref{lem:signs}). The second calculation
+is much larger. \Cref{sec:caps} expresses the area requirements as
+linear inequalities, and \Cref{lem:finite} shows that suitable
+combinations of them cover a region in seven variables. Readers
+willing to take this finite calculation as given can stop at the
+beginning of \Cref{sec:finite}, where we deduce \Cref{thm:universal}
+from it. The Lean formalization includes both proofs. The same
+subdivision and inequalities can be checked in Lean or by a separate
+integer calculation.
+
+\subsection{Related Work}
+\citet{KK} introduced the construction used here and determined
+the double-lattice density of the regular heptagon. \citet{Mount}
+gave an algorithm for finding the densest double lattice for a convex
+polygon. Our proof of \Cref{thm:universal} uses the twelve-point
+comparison of \citet{KK} twice. It first restricts the relative
+positions of the two rectangles. In a second set of coordinates
+it bounds the area available outside the polygon.
+
+Two local results about the heptagon address different questions.
+\citet{Kallus} varied the body, as in \Cref{cor:local}.
+\citet[Section~3.2]{KallusKusner} fixed the body and proved local
+optimality of the double lattice among packings. They used an auxiliary
+term in the area of a cell whose effect disappears on summation. This
+idea, the Delaunay triangles in the proof for regular pentagons by
+\citet{HK}, and the edge potentials used for binary disk packings by
+\citet{BF} are the starting points for the heptagon argument.
+
+For centrally symmetric bodies, \citet{Reinhardt} proposed a regular
+octagon with its corners rounded by arcs of hyperbolas. Its packing density
+is about \(0.902414\). Three recent works report proofs of its optimality
+within that class \citep{VuLe,Schmutz,Xue}. See also the shorter synthesis
+contributed by \citet{Streamlining}. Is there a convex body
+without central symmetry whose packing density is below that of the
+smoothed octagon? \citet[p.~394]{KK} attribute this question to
+G.~Blind and suggest the regular heptagon. \Cref{thm:hept} confirms
+their suggestion.
+
+\section{A Packing from Four Boundary Points}\label{sec:common}
+For vectors \(x,y\) write \([x,y]\) for their determinant and \(R\)
+for counterclockwise rotation through \(\pi/2\), so
+\([x,y]=(Rx)\cdot y\). Let
+\[
+             S=\tfrac12(K-K)=\{(p-q)/2:p,q\in K\}.
+\]
+A point \(z\) of \(\partial S\) specifies a longest chord in its
+direction, of vector \(2z\). Move a segment of half that length across
+\(K\), keeping it parallel to itself. In its two extreme positions
+the segment gives opposite sides of an inscribed parallelogram,
+called a \emph{half-length parallelogram} in the direction of \(z\).
+Write
+\begin{equation}\label{eq:half}
+ F(z)=\max\{[z,p-q]:p,p+z,q,q+z\in K\},\qquad
+ \Delta=\min_{z\in\partial S}F(z).
+\end{equation}
+Thus \(F(z)\) is the area of the parallelogram. Even if we can
+shift one of the two segments along its line, the area stays the
+same. We write \(\Delta(K)\) when we need to specify the body. We use
+the same definition of \(F\) for every \(z\in K-K\). A segment of vector \(z\)
+with both endpoints interior exists for every \(z\in S\). Indeed,
+take the midpoints from a common interior point to the ends of a chord
+of vector \(2z\). In particular \(F(z)>0\) for \(0\ne z\in S\).
+
+Both extrema in \eqref{eq:half} are attained and vary continuously
+with the body. Here and below we use Hausdorff distance. For the
+maximum, compactness gives attainment. If \(K\) and \(z\in S\)
+vary, any limit of maximizing quadruples is feasible for the limiting
+body and vector. Conversely, in the limiting body move two maximizing
+segments a small fraction of the way toward the interior segment
+just constructed. All four endpoints are then interior. Such
+segments persist under small changes of the body and vector.
+Letting the fraction go to zero proves joint continuity of \(F\).
+
+To justify persistence, put 0 in the interior of the limiting body.
+Nearby bodies lie between dilates of it with factors tending to 1,
+by comparison of support functions. This also gives convergence of areas
+and uniform convergence of the radial functions of \(S\). Thus
+minimizing \(F\) on \(\partial S\) amounts to minimizing a continuous
+function of the body and direction on a fixed circle. This proves the
+assertions for \(\Delta\).
+
+\begin{lemma}[Kuperberg and Kuperberg]\label{lem:construct}
+For each \(z\in\partial S\) there is a double-lattice packing of \(K\)
+of density \(|K|/(2F(z))\). In particular
+\begin{equation}\label{eq:construct}
+                      \dl(K)\ \ge\ \frac{|K|}{2\Delta}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+An invertible affine map preserves the density of a periodic arrangement
+because it multiplies all areas by the same factor. It takes translations
+to translations and point reflections to point reflections under
+conjugation. A general affine map can change the relative shapes
+of rotated copies, but here the only motions are translations and
+point reflections. We can therefore put \(z=(1,0)\), place the two extreme
+segments at heights 0 and 1 and shear horizontally to align their left
+endpoints at abscissa 0. If either extreme section has length greater
+than 1, use its leftmost unit segment. In these coordinates \(F(z)=1\).
+
+The horizontal section length is a concave function of height. Its
+maximum is 2, attained at some height \(a\in[0,1]\). If \(K\) extends
+below 0, the section at 0 has length exactly 1, by continuity at this
+interior height. Then \(a>0\) and at \(y<0\) the length is at most
+\(1+y/a\). Hence \(K\) lies above \(y=-a\), also true if there is no
+extension below 0. The same argument at 1 puts \(K\) below \(y=2-a\).
+
+Now \(K\) has height at most 2 and every horizontal section has length
+at most 2, so its translates by \(2\ZZ^2\) pack. So do those of \(-K\).
+If a copy from each family overlapped in their interiors, two interior
+points of \(K\) would have a midpoint in \(\ZZ^2\). But \(K\) contains
+no interior integer point. The only possible integer heights in its
+interior are 0 and 1, and at either such height the section is
+\([0,1]\). Thus the two families pack together, giving two copies per
+square of area four (\Cref{fig:construction}). Undoing the affine map
+gives the stated density.
+\end{proof}
+
+In fact equality holds in \eqref{eq:construct}. See
+\citet[Remark~2]{KK}, \citet{Mount} and \citet[Section~2]{KallusKusner}.
+The lower bound needs only the construction above.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+\def\body{(0,0)--(.4,-.22)--(1,0)--(1.37,.55)--(1,1)--(.36,1.22)
+             --(0,1)--(-.63,.55)--cycle}
+\begin{scope}[scale=2.45]
+  \draw[ink,fill=sky,line width=.7pt] \body;
+  \draw[ochre,fill=saffron,line width=.8pt] (0,0) rectangle (1,1);
+  \draw[ink,dashed] (-.63,.55)--(1.37,.55);
+  \node[above,text=ink,inner sep=1.8pt] at (.5,.55) {\(2\)};
+  \node[below,text=ochre] at (.5,.41) {\(F=1\)};
+  \foreach \x in {0,1}\foreach \y in {0,1}
+     {\fill[ochre] (\x,\y) circle (.93pt);}
+  \foreach \y/\lab in {0/0,.55/a,1/1}{
+     \draw[steel,thin] (-.87,\y)--(-.77,\y);
+     \node[left,inner sep=2pt] at (-.87,\y) {\(\lab\)};}
+  \draw[steel,thin] (-.82,-.23)--(-.82,1.23);
+  \dimx{0}{1}{-.36}{\(1\)}
+\end{scope}
+\begin{scope}[shift={(8.45,1.16)},scale=1.44]
+  \clip (-2.44,-1.51) rectangle (2.44,1.51);
+  \foreach \i in {-1,0,1}\foreach \j in {-1,0,1}{
+    \begin{scope}[shift={({2*\i-.5},{2*\j-.5})}]
+      \draw[ink,fill=sky,line width=.55pt] \body;
+      \begin{scope}[rotate=180]\draw[lake,fill=mint,line width=.55pt] \body;\end{scope}
+    \end{scope}}
+  \foreach \x in {-1.5,-.5,.5,1.5}{
+     \draw[steel!70,densely dashed,thin] (\x,-1.51)--(\x,1.51);}
+  \foreach \y in {-.5,.5}{
+     \draw[steel!70,densely dashed,thin] (-2.45,\y)--(2.45,\y);}
+  \draw[ochre,line width=1.1pt] (-.5,-.5) rectangle (.5,.5);
+  \foreach \i in {-.5,.5}\foreach \j in {-.5,.5}
+     {\fill[ochre] (\i,\j) circle(1.45pt);}
+\end{scope}
+\end{tikzpicture}
+\caption{The Double Lattice Generated by a Half-Length Parallelogram}
+\label{fig:construction}
+\fignote{In the affine coordinates on the left, the longest horizontal
+chord has length two. The two unit chords are as far apart as possible.
+Reflecting the body through the four marked points gives the four
+neighboring copies of the other color on the right.}
+\end{figure}
+
+\proofhead{The average of two triangles.}
+There is a useful way to read \(F(z)\) off the packing. Suppose
+\(p,q\) realize the maximum in \eqref{eq:half}. Mark a point \(O\)
+of \(K\) strictly between the lines of the two segments and mark
+the corresponding point in each copy. Consider the triangles on the
+common base from \(O\) to \(O+2z\) with third vertices
+\(2(p+z)-O\) and \(2(q+z)-O\). These are the marks obtained by
+reflecting \(O\) through the right endpoints of the two segments,
+taking \(z\) to point right. The triangle areas are
+\(2[z,p-O]\) and \(2[z,O-q]\). Thus
+\begin{equation}\label{eq:meanF}
+       \text{average area of the two triangles}=[z,p-q]=F(z).
+\end{equation}
+A mark halfway between the lines gives two equal areas. Moving the
+mark toward one line decreases one area by exactly the amount the
+other increases.
+
+\subsection{The Regular Heptagon}\label{sec:model}
+Scaling all lengths leaves the density unchanged. Take \(H\) to
+have circumradius one and vertices \(n_{2j}\) for \(0\le j\le6\), where
+\[
+   t=\pi/7,\quad n_j=(\cos jt,\sin jt),\quad
+   u=\cos t,\quad v=\sin t,\quad m=2u,\quad d=1+u .
+\]
+The side normals are the \(n_j\) with \(j\) odd, the inradius is \(u\),
+the side length is \(2v\) and \(|H|=7uv\).
+With \(U=(0,0)\) and \(V=(d,0)\), define \(W=(X,Y)\) by
+\begin{equation}\label{eq:model}
+        n_3\cdot W=m,\qquad n_5\cdot(W-V)=m,\qquad
+        A=\frac{dY}{2}=1.53267544\ldots .
+\end{equation}
+The first two equations put \(W/2\) and \((W-V)/2\) on the supporting
+lines of two sides of \(H\). They are interior to the respective sides.
+Their polar angles lie between \(2t\) and \(4t\), and between
+\(4t\) and \(6t\), respectively. In fact,
+\begin{equation}\label{eq:anglesmodel}
+     2t < \arctan(Y/X),\ \arctan\big(Y/(d-X)\big) < 3t .
+\end{equation}
+This follows from the formulas below, since both \(X\) and \(d-X\)
+lie strictly between \(Y\cot(3t)\) and \(Y\cot(2t)\).
+
+The longest horizontal chord runs from \((-u,0)\) to \((1,0)\).
+At height \(Y/2\) the section just found has length \(d/2\).
+It is the topmost such section since section length is concave and
+the section at height 0 is longer. Reflection in the horizontal axis
+gives the other one. Thus \(F((d/2,0))=A\). The reflections through
+the four ends of these sections give the packing
+\begin{equation}\label{eq:packing}
+       H+\Lambda,\qquad -H+W+\Lambda,\qquad
+       \Lambda=d\ZZ\times 2Y\ZZ ,
+\end{equation}
+where each sum denotes the family of all translates.
+For instance, the reflection through \(W/2\) gives \(-H+W\).
+Products of two reflections translate by twice the difference of
+their centers, giving the two periods. Call \(UVW\) with the copies
+\(H,H+V,-H+W\) the \emph{model triangle}.
+
+Solving \eqref{eq:model} and using \(8u^3-4u^2-4u+1=0\) gives
+\[
+      X=-6u^2+\tfrac72u+\tfrac{11}4,\qquad
+      Y=v(10u^2-u-\tfrac72),\qquad
+      dY=v(14u^2+\tfrac12u-\tfrac{19}4).
+\]
+The cubic follows by equating \(\cos(4t)\) and \(-\cos(3t)\) and
+dividing out \(u+1\). In particular \(X=1.03292\ldots\),
+\(Y=1.61252\ldots\), and \(|H|/(2A)=7uv/(dY)=\rho\).
+This proves attainment in \Cref{thm:hept}. The rest of the heptagon
+proof establishes the matching upper bound and the equality statement.
+
+\proofhead{Numerical comparisons.}
+All terminating decimals used as bounds in the proofs are exact
+rationals. For example, \(u>0.9\) by the cosine series. The cubic is increasing
+on \([0.9,1]\) and changes sign between \(0.90096886790241912\) and
+\(0.90096886790241913\). Substitution in the decreasing expression
+for \(\rho\) gives the digits in \Cref{thm:hept}. For integer
+multiples of \(t\) use powers of \(u+\mathrm i v\).
+For the other angle comparisons we only need sine and cosine at
+arguments in \([0,1.38t]\). The first eight and nine terms of their
+alternating series give lower and upper bounds, respectively.
+The files \code{geometry.py} and \code{scalars.py} give the rational
+calculations.
+
+\section{The Area per Heptagon}\label{sec:areas}
+How can we compare an arbitrary arrangement with \eqref{eq:packing}?
+We first turn this question into one about three heptagons and then
+see what goes wrong if we look only at the area of their triangle.
+
+\subsection{From Packings to Triangles}
+Suppose first that the packing is doubly periodic. Pass to a sublattice
+of periods whose shortest nonzero vector has length greater than 10.
+Add copies in full orbits under these periods until no more can be added.
+The process terminates since only finitely many copies fit per period.
+Any single additional copy could be repeated with these periods, so
+the resulting packing is saturated. Its centers are at least \(m\)
+apart by the incircles, and every point is within 2 of some center,
+since otherwise the circumdisk of a new copy would fit there.
+
+Take a periodic Delaunay triangulation of the centers. We recall why one
+exists even if several centers lie on a common empty circle. For a point
+\(y\), take the convex hull of the centers nearest to \(y\). These hulls
+cover the plane. Indeed, given \(x\), maximize over \(y\) the function
+\[
+       \min_p\big\{|p-y|^2-|x-y|^2\big\},
+\]
+where \(p\) ranges over centers. The function tends to \(-\infty\) at
+infinity by the covering bound. Locally it is the minimum of finitely
+many affine functions with gradients \(2(x-p)\). At a maximum, \(x\)
+must be in the convex hull of the active centers, since otherwise there
+is a direction increasing all the active functions.
+
+These hulls meet in common faces. To see this, lift each \(p\) to
+\((p,|p|^2)\). The nearest centers to \(y\) give exactly the points on
+a lower supporting plane of slope \(2y\), and the lower surface is a
+graph. Each center is a vertex by strict convexity of the paraboloid.
+The faces have diameter at most 4 and the subdivision is locally finite.
+Triangulate each orbit of polygonal faces by repeating a choice of
+diagonals. Every circumdisk has radius at most 2 and has no center in
+its interior. Consequently the two angles opposite any shared edge sum
+to at most \(\pi\), by the inscribed angle theorem.
+
+Orient all triangles counterclockwise. To each directed side \(i\)
+of a triangle \(T\) assign a signed number \(J_i(T)\), called its
+\emph{transfer}. The same edge is traversed in the opposite direction
+in the other triangle. We seek two inequalities,
+\begin{equation}\label{eq:transferplan}
+  \area(T)+\sum_{i=0}^2 J_i(T)\ge A,\qquad
+  J_i(T)+J_{i'}(T')\le0
+\end{equation}
+for area \(\area(T)\) and for the two occurrences of any edge.
+Here and below the transfers repeat with the packing.
+
+\begin{lemma}\label{lem:average}
+If \eqref{eq:transferplan} holds in every saturated doubly periodic
+packing, then \(\delta(H)\le\rho\). A doubly periodic packing attaining
+\(\rho\) is saturated and has equality in both inequalities everywhere.
+\end{lemma}
+\begin{proof}
+If there are \(N\) centers per period, there are \(2N\) triangles,
+by summing angles first around centers and then over triangles.
+Adding \eqref{eq:transferplan} shows that a period has area at least
+\(2NA\). The density is the covered fraction of a period, since
+period cells meeting the boundary of a disk of radius \(r\) have
+total area \(O(r)\). Thus it is at most \(|H|/(2A)=\rho\). Each insertion
+strictly increased the periodic density, and any strict inequality in
+the sum makes the bound strict.
+
+For a general packing, repeat the copies centered in a half-open square
+of side \(s\) with square period \(s+4\). Centers in different repeats
+are at least 4 apart. Hence the number of centers in the square times
+\(|H|\) is at most \(\rho(s+4)^2\). To bound the covered area in a disk
+of radius \(r\), count centers in grid squares of side \(\sqrt r\) meeting
+the concentric disk of radius \(r+1\). This includes every copy meeting
+the original disk. The squares lie in a disk of radius
+\(r+1+\sqrt{2r}\), so the covered fraction is at most
+\[
+                \rho(1+4/\sqrt r)^2(1+1/r+\sqrt{2/r})^2 .
+\]
+Let \(r\) tend to infinity. The estimate is uniform in the center of
+the disk.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{.275\textwidth}\centering
+\begin{tikzpicture}[scale=1.49,font=\small]
+  \coordinate (U) at (0,0);
+  \coordinate (V) at (1.900969,0);
+  \coordinate (W) at (1.032922,1.61252);
+  \coordinate (B) at (1.032922,-1.61252);
+  \coordinate (Vs) at (1.900969,.15);
+  \coordinate (Ws) at (.886682,1.645898);
+  \coordinate (Bs) at (1.179161,-1.579142);
+  \fill[mint] (U)--(Vs)--(Ws)--cycle;
+  \fill[sky] (U)--(Vs)--(Bs)--cycle;
+  \draw[lake,line width=.73pt] (U)--(Ws)--(Vs)--cycle;
+  \draw[ink,line width=.73pt] (U)--(Bs)--(Vs);
+  \draw[steel,thin,dash pattern=on 3.3pt off 1.8pt]
+       (U)--(B)--(V)--(W)--cycle (U)--(V);
+  \foreach \i/\j in {V/Vs,W/Ws,B/Bs}
+     {\draw[ochre,line width=1.05pt,-{Stealth[length=3.6pt]}] (\i)--(\j);}
+  \markpt{U}
+  \node[left=1pt,text=ink] at (U) {\(U\)};
+  \node[below right=1pt,text=ink,inner sep=1pt] at (V) {\(V\)};
+  \node[above right=1pt,text=lake,inner sep=1pt] at (Vs) {\(V_s\)};
+  \node[above right,text=ink,inner sep=2pt] at (W) {\(W\)};
+  \node[above left,text=lake,inner sep=2pt] at (Ws) {\(W_s\)};
+  \node[text=lake] at (.93,.72) {\(\area_s\)};
+  \node[text=ink] at (1.02,-.66) {\(\area_{-s}\)};
+  \node[below right=1pt,text=ink,inner sep=1pt] at (Bs) {\(B_s\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.276\textwidth}\centering
+\begin{tikzpicture}[scale=1.91,font=\small]
+  \hep{0}{0}{0}{ink}{sky}
+  \draw[ochre,fill=saffron,line width=.9pt]
+       (-.507143,.747949)--(.443341,.822949)
+       --(.589580,-.789571)--(-.360904,-.864571)--cycle;
+  \draw[steel,dashed,thin] (-.900969,-.15)--(1,0);
+  \foreach \x/\y in {-.507143/.747949,.443341/.822949,
+                       .589580/-.789571,-.360904/-.864571}{
+     \fill[ochre] (\x,\y) circle(1.2pt);}
+  \markpt{0,0}
+  \node[above,inner sep=3pt,text=ink] at (0,0) {\(U\)};
+  \node[text=ochre] at (.063,-.411) {\(F(z)\)};
+  \draw[ochre,-{Stealth},line width=.96pt,shorten >=1.5pt]
+         (-.507143,.747949)--(.443341,.822949)
+         node[below=1pt,midway] {\(z\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.442\textwidth}\centering\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(s\)&Upper area&Lower area&Average\\
+\midrule
+\(0\)&1.532675&1.532675&1.532675\\
+\(0.03\)&1.523965&1.542263&1.533114\\
+\(0.15\)&1.497900&1.589387&1.543643\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\smallskip
+\caption{How the Loss on One Side of an Edge Is Recovered on the Other}
+\label{fig:slide}
+\fignote{Each dashed triangle has area \(A\). The arrows show the
+displacements at \(s=0.15\). All five contacts persist. In the
+middle the dashed chord has vector \(2z=V_s\). The last column
+gives the area of the inscribed parallelogram for each \(s\).
+Entries are rounded to six decimal places.}
+\end{figure}
+
+\subsection{How Much Area Should an Edge Receive?}\label{sec:slide}
+The first inequality in \eqref{eq:transferplan} fails with all transfers
+zero, even for three heptagons that touch in pairs. To see why, start
+with the model triangle. Keep \(U\) and the three orientations fixed and
+put
+\[
+        V_s=(d,s),\qquad W_s=W+sRn_3 .
+\]
+The first two heptagons still touch for \(|s|\le v\). The two
+equalities in \eqref{eq:model} persist since
+\(n_5\cdot Rn_3=\sin(2t)=\sin(5t)\). On the sloping sides the
+tangential displacements are
+\[
+       [n_3,W]+s,\qquad [n_5,W-V]+s(\cos(2t)-\cos(5t)).
+\]
+Both displacements have magnitude less than \(2v\) for \(|s|\le0.15\), so the
+two pairs of facing sides overlap along segments. The area is
+\begin{equation}\label{eq:slide}
+ \area_s=\tfrac12[V_s,W_s]= A-Cs+\tfrac12\sin(3t)s^2,\qquad
+ C=\tfrac12(X-d\cos(3t))=0.3049\ldots .
+\end{equation}
+Small positive \(s\) gives an area below \(A\).
+
+Reflect the configuration with parameter \(-s\) in the horizontal
+axis. Its first two heptagons agree with the ones we just placed.
+Write \(B_s\) for its third center, below the axis. The top and bottom centers are
+\(2Y>2\) apart in the vertical direction, so all four copies pack.
+The two triangles sharing \(UV_s\) have areas \(\area_s,\area_{-s}\).
+
+What happened to the inscribed rectangle in \Cref{fig:two}?
+Put \(z=V_s/2\). The chord from \((-u,-s)\) to \((1,0)\) has
+vector \(2z\) and is longest in its direction, since it spans the
+full horizontal extent of \(H\). On each
+sloping edge, reflection through the midpoint of the two centers
+interchanges the copies, hence interchanges the ends of their
+contact segment. Its midpoint is therefore the midpoint of the two
+centers. Translate the two contacts at \(V_s\) back to the copy at
+\(U\). The four midpoints give two chords
+\[
+            (W_s-V_s)/2\ \text{ to }\ W_s/2,\qquad
+            (B_s-V_s)/2\ \text{ to }\ B_s/2 .
+\]
+Each has vector \(z\) and its endpoints lie in the interiors of
+two different sides. Thus these are full sections of length
+\(|z|\). By concavity of section length they are the two extreme
+positions of a segment of vector \(z\). The rectangle has become
+a half-length parallelogram (\Cref{fig:slide}).
+
+Apply \eqref{eq:meanF} with the center \(U\) as the mark. From
+\eqref{eq:slide} we obtain
+\begin{equation}\label{eq:pairmean}
+       \area_s+Cs=\area_{-s}-Cs=F(V_s/2)=A+\tfrac12\sin(3t)s^2 .
+\end{equation}
+This gives the transfer. Add \(Cs\) to the upper triangle and subtract
+it from the lower one. Both corrected areas are smallest at \(s=0\).
+
+We cannot expect an arbitrary triangle to have this particular
+neighbor. What makes \eqref{eq:pairmean} useful is that \(Cs\) can be
+read off the two heptagons on the common edge. The signed
+displacement of the contact from the side midpoint is \(s\). On
+the four sloping edges the polygons touch along segments and we
+transferred nothing. We next interpolate between
+these two kinds of contact.
+
+\section{A Transfer for Every Pair of Heptagons}\label{sec:transfer}
+For a short side we will use the two orientations and the vector between
+centers. For a sufficiently long side we will need only to know whether
+the opposite angle is obtuse. The distinction lets us use the empty
+circumdisk condition just where the three heptagons alone would give
+a poor bound.
+
+\subsection{Which Normal Separates Two Copies?}\label{sec:normal}
+Number the centers \(0,1,2\) counterclockwise, taking indices modulo 3.
+Let \(E_i\) point from center \(i\) to center \(i+1\) and put
+\(L_i=|E_i|\). Every reflected heptagon is a rotation of the same heptagon,
+since it has a line of symmetry. The angle of any outward side
+normal of copy \(i\), taken modulo \(2t\), specifies its orientation
+\(\omega_i\). Record the relative orientations by
+\begin{equation}\label{eq:phase}
+        -1\le z_i\le1,\qquad
+        t z_i\equiv\omega_i-\omega_{i+1}\pmod {2t},\qquad
+        Z=z_0+z_1+z_2\in\{-2,0,2\}.
+\end{equation}
+Indeed the sum must be even. Copies with \(z_i=0\) have the same
+orientation, while \(|z_i|=1\) corresponds to a half-turn.
+
+Let \(P_i\) be copy \(i\) translated to the origin. The displacements
+giving overlapping interiors are exactly the interior of
+\(P_i-P_{i+1}\). To see the interior assertion, every interior point
+of the difference can be dilated slightly about 0 and still belong to
+the difference. Scaling a representation back moves both points into
+the respective interiors. The converse follows from openness.
+
+There are two sets of outward side normals of this difference polygon,
+those of \(P_i\) and those of \(-P_{i+1}\). Indeed a supporting face of
+a sum is the sum of the two supporting faces, and is a side precisely
+when at least one summand is a side. In either set the distance from
+the origin to the supporting line is
+\[
+                          h_i=u+\cos(tz_i).
+\]
+One summand contributes \(u\) and the other has a nearest vertex at
+angular distance \(t|z_i|\) from the normal. In particular \emph{every}
+side has the same supporting distance. The normal nearest the ray of
+\(E_i\) therefore gives the largest projection to compare with \(h_i\).
+
+Call that normal \(N_i\), and set \(g_i=-1\) if it comes from \(P_i\)
+and \(g_i=1\) if it comes from \(-P_{i+1}\). Write
+\begin{equation}\label{eq:normal}
+       E_i=a_iN_i+y_iRN_i,\qquad a_i=N_i\cdot E_i,\qquad y_i=[N_i,E_i].
+\end{equation}
+Disjoint interiors mean \(a_i\ge h_i\), and contact means \(a_i=h_i\).
+Let \(\varepsilon_i\) be the signed angle from \(N_i\) to \(E_i\).
+The successive gaps in the combined list of normals alternate between
+\((1-z_i)t\) and \((1+z_i)t\). Bisecting the gaps gives
+\begin{equation}\label{eq:offset}
+               \varepsilon_i/t=g_i z_i/2+p_i,\qquad |p_i|\le1/2 .
+\end{equation}
+For instance, from a normal of \(P_i\) the next normal of
+\(-P_{i+1}\) is \((1-z_i)t\) ahead and the preceding one is
+\((1+z_i)t\) behind (\Cref{fig:normals}). At equality of two distances
+either nearest normal works. If the two sets coincide, choose the sign
+\(g_i\) that gives \eqref{eq:offset}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{scope}[scale=1.28]
+  \draw[ink,very thick,-{Stealth}] (0,0)--(3.15,0) node[right] {\(N_i\)};
+  \draw[steel,densely dashed] (2.5,0)--(2.5,.70);
+  \draw[lake,line width=.9pt,-{Stealth}] (0,0)--(2.5,.70)
+      node[above,text=lake] {\(E_i\)};
+  \draw[ochre] (1.05,0) arc (0:15.642:1.05);
+  \node[text=ochre] at (1.56,.21) {\(\varepsilon_i\)};
+  \node[text=ink,below] at (1.25,0) {\(a_i\)};
+  \node[text=steel,right] at (2.5,.37) {\(y_i\)};
+\end{scope}
+\begin{scope}[shift={(8.33,.47)},x=2.07cm,y=1cm]
+  \fill[sky] (-.66667,-.23) rectangle (.33333,.23);
+  \fill[mint] (.33333,-.23) rectangle (1.33333,.23);
+  \draw[steel,thin,->] (-1.56,0)--(2.25,0);
+  \foreach \x in {-.66667,.33333,1.33333}
+     {\draw[steel,dashed] (\x,-.33)--(\x,.38);}
+  \foreach \x/\lab in {0/0,2/2}{
+    \fill[ink] (\x,0) circle (2pt);
+    \node[below=6pt,text=ink] at (\x,0) {\(\lab\)};}
+  \foreach \x/\lab in {-1.33333/{-4/3},.66667/{2/3}}{
+    \fill[lake] ({\x-.027},-.055) rectangle ({\x+.027},.055);
+    \node[below=6pt,text=lake] at (\x,0) {\(\lab\)};}
+  \node[text=ink] at (-.16667,.61) {\(g_i=-1\)};
+  \node[text=lake] at (.83333,.61) {\(g_i=1\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Resolving a Displacement Along the Nearest Normal}
+\label{fig:normals}
+\fignote{The right panel uses units of \(t\), with \(z_i=1/3\).
+Dots mark normals of the first heptagon and squares mark negatives of
+normals of the second. Each shaded interval has length one. Its midpoint
+is shifted from the indicated normal by \(g_i z_i/2\).}
+\end{figure}
+
+\subsection{The Transfer on a Short Side}
+Where on a side does the other heptagon touch it? Suppose \(a_i=h_i\)
+and \(|z_i|<1\). The supporting face of \(P_i-P_{i+1}\) is the sum
+of a side, of half-length \(v\), and a vertex. Relative to \(N_i\)
+that vertex has angle \(g_i t z_i\). Thus its tangential coordinate
+is \(g_i\sin(tz_i)\). Subtract this from \(y_i\) and take the sign
+from \(g_i\). In units of \(v\) the signed displacement of the
+contact from the midpoint of the side is
+\[
+                   g_i y_i/v-\sin(tz_i)/v .
+\]
+This is \(s/v\) on \(UV_s\) in \Cref{fig:slide}.
+
+For the transfer replace \(\sin(tz_i)/v\) by \(z_i\), the line that
+agrees with it at \(-1,0,1\). Keep the same rule when the copies are
+apart. With \(\clip(x)=\max\{-1/2,\min\{x,1/2\}\}\), put
+\begin{equation}\label{eq:edge}
+ w_i=1-|z_i|,\qquad
+ \tau_i=g_i y_i/v-z_i,\qquad
+ F_i=Cv\,w_i\big(\clip(\tau_i)-z_i/4\big).
+\end{equation}
+The weight \(w_i\) makes the transfer vanish when the two sets of
+normals coincide. This happens on both sloping sides in
+\Cref{fig:slide}. On \(UV_s\) we have \(z_i=0\), \(g_i=1\) and
+\(y_i=s\), giving exactly \(Cs\) for \(|s|\le v/2\).
+Clipping limits the transfer farther along the side. The last
+term, \(-z_i/4\), adjusts the transfer when the orientations differ,
+without changing its derivative along a slide. We will see at the
+end of \Cref{sec:coefficients} why two contact patterns call for
+adjustments in opposite directions.
+
+The rule is independent of choices. When the two sets of normals
+are different, consecutive normals alternate between the two sets.
+At a tie \(E_i\) bisects their angle, so changing the choice
+reverses both \(g_i\) and \(y_i\). When the sets coincide,
+\(w_i=0\). Thus \(F_i\) is continuous, including at the two
+representatives \(z_i=\pm1\).
+
+There are also two useful symmetries. Reversing an edge negates \(N_i,E_i\),
+so \(y_i\) stays fixed and \(g_i,z_i,\tau_i\) change sign. Thus \(F_i\)
+changes sign. Reflecting the whole triangle and reversing traversal
+preserves \(F_i\), since then \(g_i,y_i\) both change sign and \(z_i\)
+stays fixed.
+
+Set \(M=2.09\). For the angle \(\theta_i\) opposite \(E_i\), use
+\begin{equation}\label{eq:piece}
+ J_i=\begin{cases}
+ F_i & L_i<M,\\
+ 0 & M\le L_i<2.90,\\
+ 1/4 & L_i\ge2.90,\ \theta_i>\pi/2,\\
+ -1/4 & L_i\ge2.90,\ \theta_i\le\pi/2.
+ \end{cases}
+\end{equation}
+The transfers on the two sides of an edge sum to at most zero.
+For lengths below \(2.90\) they cancel, and for lengths at least
+\(2.90\) at most one opposite angle can be obtuse. This proves the
+second inequality in \eqref{eq:transferplan}. The first will follow
+from the next proposition. Its statement concerns just three copies.
+
+\begin{proposition}[Local area bound]\label{prop:local}
+Suppose three regular heptagons of circumradius one have disjoint
+interiors. If their centers form a triangle of circumradius at most
+two, then
+\[
+                         \area+\sum_i J_i\ge A .
+\]
+Equality holds exactly for the model triangle of \Cref{sec:model},
+up to congruence and relabeling of the three heptagons.
+\end{proposition}
+
+We prove the strict inequality for triangles with a side of length at
+least \(M\) in \Cref{sec:long}. We treat the remaining triangles in
+\Cref{sec:motion,sec:patterns,sec:signs}.
+
+\subsection{A Bound in Terms of Length}\label{sec:bound}
+A uniform bound on the loss per side would be too expensive for
+triangles with two sides close to \(m\). But two centers at distance
+\(m\) must have coincident sets of facing normals, hence zero transfer.
+The following estimate measures the improvement near that distance.
+
+\begin{lemma}\label{lem:penalty}
+For any two copies with disjoint interiors,
+\[
+        |F_i|\le B(L_i):=\min\{0.068,\,0.165(L_i^2-m^2)\}.
+\]
+\end{lemma}
+\begin{proof}
+Put \(b=|z_i|\) and \(x=|\tau_i|\). From \eqref{eq:edge},
+\[
+    |F_i|\le Cv(1-b)(\min\{x,1/2\}+b/4)\le Cv/2<0.068 .
+\]
+For the length bound, concavity of sine gives
+\[
+ h_i-m=t\int_b^1\sin(tr)\,dr\ge \tfrac12 tv(1-b^2).
+\]
+Use \(L_i^2\ge h_i^2+y_i^2\) and \(|y_i|\ge v|x-b|\). Squaring
+the lower bound on \(h_i\) and writing \(q=1-b^2\), we get
+\[
+ \frac{0.165}{Cv}(L_i^2-m^2)
+   \ge\frac{0.165}{C}\big(mtq+\tfrac14 t^2vq^2+v(x-b)^2\big)
+   \ge 0.437q+0.011q^2+0.234(x-b)^2 .
+\]
+If \(b\ge1/2\), the first term alone suffices, since
+\(0.437(1+b)>1/2+b/4\).
+If \(b\le1/2\), the first two terms give at least \(0.445q\).
+Now
+\[
+ 0.445q+0.234(x-b)^2-(1-b)(\min\{x,1/2\}+b/4)
+\]
+decreases up to \(x=1/2\) and increases thereafter. Its minimum is
+\(0.0035+0.016b+0.039b^2>0\).
+\end{proof}
+
+\subsection{Triangles with a Side of Length at Least 2.09}\label{sec:long}
+Write \(L\) for the longest side length, \(a,b\) for the others and
+\(\area(L,a,b)\) for the area. We first describe a calculation we
+will also use in the minimization with three short sides.
+
+For \(M\le L\le2.90\) consider \(\area(L,a,b)-B(a)-B(b)\),
+using \(B\) from \Cref{lem:penalty}. Reduce each of \(a,b\)
+to \(h=\sqrt{m^2+68/165}\) if larger.
+The corresponding penalty stays at \(0.068\). The triangle
+inequalities persist since \(2.90<2m\). To see that the area can only
+decrease, write
+\begin{equation}\label{eq:Heron}
+        16\area(L,a,b)^2=4a^2b^2-(a^2+b^2-L^2)^2 .
+\end{equation}
+The derivative on the right with respect to \(a^2\) is
+\(2(b^2+L^2-a^2)>0\) since \(a\le L\), and likewise for \(b^2\).
+The right side is also concave in each squared length separately,
+hence so is \(\area\). On \([m,h]^2\) the penalties are affine in
+the squared lengths. Thus the minimum occurs at endpoints, including for
+\(L\) if it varies over an interval. \Cref{tab:areas} gives the
+comparisons we need. For example, with \(a=b=m\) and \(L=2.09\)
+the area is \(2.09\sqrt{4m^2-2.09^2}/4>1.5340\), only slightly
+above \(A\).
+
+\begin{table}[t]
+\centering
+\caption{Area Bounds for \(2.09\le L\le 2.90\)}
+\label{tab:areas}
+\small
+\renewcommand{\arraystretch}{1.09}
+\begin{tabular*}{.91\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Expression & \(a=b=m\)& \(a=m,\ b=h\)& \(a=b=h\)\\
+\midrule
+\(\area(2.09,a,b)-B(a)-B(b)\)&1.5340&1.5343&1.5383\\
+\(\area(2.90,a,b)-B(a)-B(b)\)&1.5512&1.6139&1.6730\\
+\bottomrule
+\end{tabular*}
+\fignote{Each entry is a strict lower bound. The second row gives the
+limit used as \(L\) increases to \(2.90\). At \(h\) the penalty
+first reaches \(0.068\).}
+\end{table}
+
+\Needspace{4\baselineskip}
+\begin{lemma}\label{lem:long}
+If the circumradius is at most 2 and \(L\ge M\), then
+\(\area+\sum_i J_i>A\).
+\end{lemma}
+\begin{proof}
+For \(M\le L<2.90\) the longest side contributes zero and
+\Cref{tab:areas} suffices. Now let \(L\ge2.90\) and \(a\le b\).
+
+\proofhead{A common area bound.}
+The largest angle has sine greater than \(0.8\). Indeed, if it is
+nonobtuse, its sine is at least \(\sqrt3/2\). Otherwise each of the
+two other angles is at least \(\arcsin(m/4)\) by the circumradius
+bound. Their sum is acute and
+\(\sin(2\arcsin(m/4))>0.8\). Thus \(\area>0.4ab\).
+
+The loss on a side of length \(x\) is at most \(0.4m(x-m)\).
+For \(x\le M\) use \(B(x)\le0.165(x+m)(x-m)\) and
+\(0.165(M+m)<0.4m\). For \(M<x<2.90\) there is no loss, and for
+\(x\ge2.90\) even \(1/4\) fits this bound. In particular the area
+after the transfer on \(a\) exceeds \(0.4mb\), and after both
+transfers on \(a,b\) it exceeds \(0.4m^2\).
+
+If \(b\ge2.90\), the remaining two transfers cost at most \(1/2\),
+and \(0.4m(2.90)-1/2>A\). If the largest angle is obtuse the
+longest side contributes \(1/4\), and \(0.4m^2+1/4>A\).
+
+\proofhead{One long side and no obtuse angle.}
+It remains that \(b<2.90\) and \(a^2+b^2\ge L^2\).
+Reduce the two shorter lengths until \(a^2+b^2=L^2\), keeping
+both at least \(m\). This is possible since \(L^2>2m^2\), and
+\eqref{eq:Heron} shows that the area can only decrease. At equality
+\(a^2b^2\ge m^2(L^2-m^2)\), since
+\((a^2-m^2)(b^2-m^2)\ge0\). Thus the original area is at least
+\(m\sqrt{L^2-m^2}/2>2.04\). The loss is at most
+\(1/4+2(0.068)\), as required.
+\end{proof}
+
+It remains to handle triangles with all sides shorter than \(M\).
+They are acute since \(M^2<2m^2\). Their transfers depend only on
+the two heptagons at the ends of each edge. We no longer need the
+bound on the circumradius.
+
+\section{Why a Minimum Requires Three Contacts}\label{sec:motion}
+Can we lower the area by closing a gap? Move two centers toward
+each other, sliding each parallel to a supporting line at the third
+copy. The area goes down but all three transfers can change. The
+angles between the separating normals control both effects.
+
+Among counterclockwise triples with disjoint interiors and \(L_i\le M\)
+minimize
+\begin{equation}\label{eq:objective}
+                    f=\area+\sum_i F_i .
+\end{equation}
+Here we use \(F_i\) even at \(M\) to obtain a continuous function.
+After fixing one center the domain is compact.
+The side bounds exclude collinearity. The model gives value \(A\).
+A minimizer cannot have two sides of length \(M\). Indeed, with two
+such sides fixed, the endpoint test of \Cref{sec:long} for the third
+side gives strict lower bounds \(1.5630\) and \(1.5733\) at \(m,h\)
+after subtracting all three penalties.
+
+\subsection{The Angles Between Normals}\label{sec:labels}
+Use cyclic indices \(i,j=i+1,k=i+2\). Set
+\[
+         \alpha_i=\theta_i-\varepsilon_j+\varepsilon_k,
+          \qquad \sum_i\alpha_i=\pi .
+\]
+The turn from \(E_j\) to \(E_k\) is \(\pi-\theta_i\), so the turn
+from \(N_j\) to \(N_k\) is \(\pi-\alpha_i\). The common center of
+these two edges is \(k\). Relative to its orientation \(\omega_k\),
+the angles of \(N_j\) and \(N_k\) modulo \(2t\) are respectively
+\[
+       \pi+\ind{g_j=-1}(1+z_j)t,\qquad
+              -\ind{g_k=1}(1+z_k)t .
+\]
+For example, when \(g_j=-1\) the incoming normal has angle
+\(\omega_j=\omega_k+z_jt\) modulo \(2t\), and \(\pi+t=8t\)
+drops out. Subtracting now gives integers \(\ell_i\) with
+\begin{align}
+ \alpha_i/t&=\ell_i+\ind{g_j=-1}z_j+\ind{g_k=1}z_k,\qquad
+ \ell_i\equiv\ind{g_j=-1}+\ind{g_k=1}\pmod 2 ,
+       \label{eq:labels}\\
+ \theta_i/t&=\ell_i+(Z-z_i)/2+p_j-p_k,\qquad
+                       \sum_i\ell_i=7-Z .\label{eq:angles}
+\end{align}
+The second line follows by substituting \eqref{eq:offset}. In particular,
+the signs have disappeared from the expression for the triangle angles.
+
+Increasing one side of an acute triangle increases its opposite angle
+and decreases the other two, by the cosine law. Thus
+\begin{equation}\label{eq:shortrange}
+  1.98t<2\arcsin\frac{m}{2M}\le\theta_i\le
+                2\arcsin\frac{M}{2m}<2.76t .
+\end{equation}
+Since \(|Z-z_i|=|z_j+z_k|\le2\), we get \(0\le\ell_i\le4\).
+
+\proofhead{How an edge contributes to a change of area.}
+Write \(Q_i\) for the centers, \(E_i=Q_{i+1}-Q_i\) and
+\(M_i=(Q_i+Q_{i+1})/2\) for the edge midpoints. If the centers
+move, then
+\begin{equation}\label{eq:variationarea}
+       \dot{\area}=\sum_i[M_i,\dot E_i].
+\end{equation}
+Indeed, for any closed polygon the terms \([Q_i,\dot Q_i]\)
+cancel, leaving the derivative of
+\(\tfrac12\sum_i[Q_i,Q_{i+1}]\).
+Keep the separating normals fixed. Since \(y_i=[N_i,E_i]\),
+a transfer with derivative \(k_i\dot y_i\) simply replaces
+\(M_i\) by \(M_i+k_iN_i\) in \eqref{eq:variationarea}.
+We will use this rule to close a gap and to find the best
+position when all three pairs touch.
+
+\subsection{Closing a Gap}
+\begin{lemma}\label{lem:motion}
+At every minimum of \eqref{eq:objective} all three pairs touch.
+\end{lemma}
+\begin{proof}
+Suppose \(a_0>h_0\), relabeling so that edge 0 has length \(M\) if
+there is such an edge. This is possible since two touching heptagons
+have centers at most 2 apart. Keep all orientations fixed and use the
+constant velocities
+\begin{equation}\label{eq:motion}
+       \dot E_1=-RN_1,\qquad \dot E_2=RN_2,\qquad
+       \dot E_0=R(N_1-N_2).
+\end{equation}
+The edges still sum to zero, and \(a_1,a_2\) stay fixed. At a tie take
+the nearest normal clockwise from \(E_1\) and counterclockwise from
+\(E_2\), so the motion enters the respective angular intervals.
+On edge 0 take the choice valid just after the start. If the two
+sets of normals coincide on an edge, use \eqref{eq:offset} on the
+side entered by the motion. The strict gap on edge 0 persists.
+The normals \(N_1,N_2\) point to the left and right,
+respectively, of the oriented line \(E_0\), by \eqref{eq:shortrange}
+and \(|\varepsilon_i|\le t\). Hence
+\[
+                  E_0\cdot\dot E_0=[N_1-N_2,E_0]<0 .
+\]
+This handles the possible constraint \(L_0=M\), so the motion is
+feasible for a short time (\Cref{fig:close}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.51,font=\small]
+  \coordinate (A) at (-.097493,.022252);
+  \coordinate (B) at (1.979152,.062349);
+  \coordinate (C) at (1.032922,1.61252);
+  \hep{-.097493}{.022252}{0}{ink}{sky}
+  \hep{1.979152}{.062349}{0}{ink}{sky}
+  \hep{1.032922}{1.61252}{180}{lake}{mint}
+  \draw[ink,thick] (B)--(C)--(A);
+  \draw[ink,thick,dashed] (A)--(B);
+  \draw[steel,thin] (-.810,.185)--(.615,-.140);
+  \draw[steel,thin] (1.409,-.393)--(2.550,.518);
+  \draw[ochre,line width=1.2pt,-{Stealth[length=5pt]}]
+       (A)--(.5557,-.1268) node[midway,below=2pt,text=ochre] {\(RN_2\)};
+  \draw[ochre,line width=1.2pt,-{Stealth[length=5pt]}]
+       (B)--(1.4553,-.3554) node[midway,below right=1pt,text=ochre] {\(RN_1\)};
+  \markpt{A}\node[above=3pt,text=ink] at (A) {\(0\)};
+  \markpt{B}\node[above=3pt,text=ink] at (B) {\(1\)};
+  \markpt{C}\node[above=3pt,text=ink] at (C) {\(2\)};
+  \node[above,text=ink] at (.49,.04) {\(E_0\)};
+\end{tikzpicture}
+\caption{Shortening a Side While Preserving Two Separations}
+\label{fig:close}
+\fignote{Center 2 stays fixed. Each of the other centers moves parallel
+to the line separating its heptagon from heptagon 2. The arrows show
+directions. The proof also applies when either or both of the sloping
+sides have a gap.}
+\end{figure}
+
+\proofhead{The change in corrected area.}
+Write \(\dot F_i=k_i\dot y_i\), taking right derivatives. With
+orientations fixed the possible slopes \(k_i\) are zero and
+\(Cg_iw_i\). At an endpoint of a linear piece take the slope on
+the side entered by the motion.
+A nonzero slope requires \(|\tau_i|\le1/2\), so
+\[
+ |k_i|\le0.306 w_i,\qquad g_i k_i\ge0,\qquad
+ |k_i y_i|\le0.306v\max_{0\le b\le1}(1-b)(1/2+b)<0.075.
+\]
+In \eqref{eq:variationarea} take the origin at \(M_0\).
+Then \(M_1=-E_2/2,\ M_2=E_1/2\). Applying the rule to
+\eqref{eq:motion} and using \(E_1+E_2=-E_0\) gives
+\begin{equation}\label{eq:deriv}
+ -\dot f=\frac{a_1+a_2}{2}+k_1-k_2+
+       \frac{(N_1+N_2)\cdot E_0}{2}
+                  +k_0(N_2-N_1)\cdot N_0 .
+\end{equation}
+
+\proofhead{Two perpendicular directions.}
+The last two terms cannot both be as unfavorable as their separate
+bounds suggest. The first involves \(N_1+N_2\) and the second
+\(N_2-N_1\). Put \(a=\alpha_0/t\), \(s=\sin(at/2)\),
+\(b=\cos(at/2)\). Rotate \(N_1\) by \((\pi-at)/2\) to obtain
+a unit vector \(e\). Since the turn from \(N_1\) to \(N_2\) is
+\(\pi-at\),
+\[
+          N_1+N_2=2s e,\qquad N_2-N_1=2b Re .
+\]
+The sum of the two terms is therefore
+\(e\cdot(sE_0-2b k_0RN_0)\). We can bound its magnitude by the
+length of the vector in parentheses. The cross term in the square
+involves only \(k_0 y_0\), for which we have the sharper bound above.
+Since \(M^2-0.612^2<4\) and \(2|sb|\le1\), the squared length is at most
+\[
+ M^2s^2+0.612^2 b^2+4|sb|(0.075)
+       <0.53+4s^2=:B_0(|a|)^2 .
+\]
+
+Let \(I\) contain 1 if \(k_1<0\) and 2 if \(k_2>0\), with no other
+members. These are the slopes that can hurt us in \eqref{eq:deriv}.
+By concavity \(a_i\ge h_i\ge m+(1-u)w_i\), and
+\(0.306-(1-u)/2<0.26\). Thus
+\begin{equation}\label{eq:budgetmotion}
+     -\dot f\ge m-B_0(|a|)-0.26\sum_{i\in I}w_i .
+\end{equation}
+Here \(B_0(r)=\sqrt{0.53+4\sin^2(rt/2)}\). Up to \(r=2\) we have
+\(B_0(r)\le B_0(2)<1.14\). Beyond 2 use
+\[
+ B_0'(r)=t\sin(rt)/B_0(r)\le t/\sqrt2<0.33 ,
+ \qquad B_0(r)^2-2\sin^2(rt)=2(\cos(rt)-1/2)^2+0.03 .
+\]
+Since \(m>1.80\), we have \(m-B_0(r)>0.33\min\{2,4-r\}\)
+for every \(r\ge0\). In view of \eqref{eq:budgetmotion} and
+\(0.26<0.33(0.8)\), it suffices to prove
+\begin{equation}\label{eq:margin}
+             |a|+0.8\sum_{i\in I}w_i\le4 .
+\end{equation}
+
+\proofhead{How much can the unfavorable slopes cost?}
+If \(a<0\) this is immediate from \(a>-0.02\) by
+\eqref{eq:shortrange}. Otherwise let \(J\) contain 1 if \(g_1=-1\)
+and 2 if \(g_2=1\), with no other members. We have \(I\subseteq J\).
+By \eqref{eq:labels} and \(z_i+w_i\le1\),
+\[
+     a=\ell_0+\sum_{i\in J}z_i,\qquad
+     a+\sum_{i\in I}w_i\le\ell_0+|J|,
+                 \qquad \ell_0\equiv |J|\pmod2 .
+\]
+As \(\ell_0\le4\), the only remaining case is
+\(\ell_0=4,\ J=\{1,2\}\). Now \(a=4+z_1+z_2\).
+If \(a\le3\), then \(w_1+w_2\le 2+z_1+z_2=a-2\le1\).
+
+Suppose \(a>3\). A nonzero slope on side \(i\) improves
+\(|p_i|\le1/2\) to \(|p_i|<0.32\). Indeed, put
+\[
+    \gamma=\frac{v}{t a_i}\frac{\varepsilon_i}{\tan\varepsilon_i}
+\]
+with the continuous value at zero. Then
+\(0.42<u/M\le\gamma\le v/(mt)<0.54\), since
+\(|\varepsilon_i|\le t\). Using
+\(\tan\varepsilon_i=y_i/a_i\) and \(|\tau_i|\le1/2\) gives
+\[
+ |p_i|=|(\gamma-1/2)z_i+\gamma\tau_i|
+                \le|\gamma-1/2|+\gamma/2<0.32 .
+\]
+Each unfavorable slope therefore saves at least \(0.18\) in
+\eqref{eq:angles}. In fact
+\[
+      2.76>\theta_0/t=2+a/2+p_1-p_2
+                     \ge1+a/2+0.18|I| .
+\]
+Thus \(a<3.52-0.36|I|\). Since \(a>3\), at most one slope
+is unfavorable. With one we have \(a<3.16\), and with none
+\(a<3.52\). Both give \eqref{eq:margin}. This proves \(\dot f<0\),
+contrary to minimality.
+\end{proof}
+
+\section{Triangles with Three Contacts}\label{sec:patterns}
+Once all three pairs touch, the orientations determine the normal
+projections \(a_i=h_i\). They also determine the normals themselves,
+up to a common rotation and a short list of choices. The three
+tangential coordinates \(y_i\) must satisfy the two equations closing
+the triangle. This leaves one motion, just as in \Cref{fig:slide}.
+
+\subsection{Contact Patterns}
+Write \(\ell_0\ell_1\ell_2\) for the three integers in
+\eqref{eq:labels}. Thus \(243\) means \((2,4,3)\).
+Together with the signs \(g_i\) and the relative orientations
+\(z_i\), these integers determine \(x_i=\alpha_i/t\), hence the
+turns from one normal to the next.
+
+\begin{lemma}\label{lem:patterns}
+For three contacts,
+\begin{equation}\label{eq:threeangle}
+                     2<\theta_i/t<3,\qquad 0<\alpha_i<\pi .
+\end{equation}
+Up to cyclic relabeling and reflection, every triple belongs to
+the following list.
+\begin{equation}\label{eq:list}
+\begin{array}{c|cc}
+ Z & g=(-,-,-)&g=(-,-,+)\\ \hline
+ -2&333&243,\ 423\\
+ 0&133&223,\ 241,\ 421\\
+ 2&113&221
+\end{array}
+\end{equation}
+For \(Z=0\), an entry \(\ell_i=1\) requires \(z_i<0\), and
+\(\ell_i=4\) requires \(z_i>0\).
+\end{lemma}
+\begin{proof}
+Contact gives \(m\le L_i\le2\). As in \eqref{eq:shortrange},
+\(\theta_i\ge 2\arcsin(m/4)>2t\) since \(u>2v\).
+The upper bound follows from \eqref{eq:shortrange}, and the
+bounds on \(\alpha_i\) follow from \(|\varepsilon_j|\le t\).
+Hence \(1\le\ell_i\le4\) by \eqref{eq:angles}.
+
+Reflection followed by reversal of traversal reverses the order,
+flips the signs \(g_i\) and preserves the \(z_i\) on corresponding
+edges. We can thus take the signs in one of the two orders shown.
+In the first column all entries are odd. In the second only the
+last is odd. Their sum is \(7-Z\). For \(Z=-2\) the \(z_i\)
+are nonpositive and \eqref{eq:angles} gives \(\ell_i\ge2\).
+For \(Z=2\) they are nonnegative and \(\ell_i\le3\).
+This gives \eqref{eq:list}. For \(Z=0\) use
+\(2<\ell_i-z_i/2+p_j-p_k<3\) and \(|p_j-p_k|\le1\).
+\end{proof}
+
+\proofhead{Recognizing the model slide.}
+The same physical triangle can appear several times in
+\eqref{eq:list}, since we have choices when two sets of normals
+coincide. We need a way to recognize the model in any of them.
+Traverse \(UVW\) in that order. The normals are
+\(n_0,n_5,n_{10}\), so \(x=(2,3,2)\). On \(UV\) we have
+\(z_0=0,\ g_0=1\). On the two sloping sides \(|z_1|=|z_2|=1\).
+Allowing for relabeling and reflection, look for an index \(i\)
+with
+\begin{equation}\label{eq:recognize}
+     z_i=0,\quad |z_j|=|z_k|=1,\qquad
+          (x_i,x_{i+g_i},x_{i-g_i})=(2,3,2).
+\end{equation}
+
+Conversely these data recover the whole line of slides in
+\eqref{eq:slide}. Relabel cyclically to put \(i=0\), reflecting
+if necessary to make \(g_0=1\). Then \(x=(2,3,2)\). Rotate to
+\(N_0=n_0\). The turns \(\pi-\alpha_2,\pi-\alpha_0\) give
+\(N_1=n_5,\ N_2=n_{10}\). Since \(g_0=1\), \(n_0\) is a normal of
+the negative of the second copy. Thus the first two copies are
+translates of \(H\) and the third is a translate of \(-H\).
+Fix the first center at \(U\). The equation \(N_0\cdot E_0=d\)
+puts the next center at \(V_s=(d,s)\), and the other two projection
+equations put the last at \(W_s=W+sRn_3\) by \eqref{eq:model}.
+We used only the projection equations, so the conclusion holds
+even when a slide goes beyond the actual contact segment.
+
+\subsection{A Choice of Slopes}
+Fix a pattern and the relative orientations. The normals \(N_i\)
+are fixed up to a common rotation. We allow all triangles with
+\(N_i\cdot E_i=h_i\), even past the point at which a vertex slides
+off a side. To bound the transfers on this whole line of positions,
+we first replace each by the smaller of two affine functions.
+
+The graph of \(\clip(\tau)\) agrees on \(\tau\le1/2\) with the
+maximum of the two lines \(\tau\) and \(-1/2\). We can therefore
+use any weighted average of these two lines there. For
+\(0\le \rho_i\le w_i\) this gives, on the full real line,
+\begin{equation}\label{eq:clip}
+ w_i\clip(\tau_i)\ge
+       \min\{w_i/2,\ \rho_i\tau_i-(w_i-\rho_i)/2\}.
+\end{equation}
+The freedom to choose \(\rho_i\) is useful. The choice \(\rho_i=w_i\)
+keeps the exact slope near zero. The choice \(\rho_i=0\) bounds the
+loss even at the ends of a long slide.
+
+Select either the first entry (\(b_i=0\)) or the second (\(b_i=1\))
+on each side. Substitution in \eqref{eq:edge} gives an affine function
+\(k_i y_i+f_i\), where
+\begin{equation}\label{eq:affine}
+ k_i=Cg_i b_i\rho_i,\qquad
+ f_i=Cv\big[w_i(1/2-b_i-z_i/4)+b_i\rho_i(1/2-z_i)\big].
+\end{equation}
+When \(\rho_i=0\), the second entry of \eqref{eq:clip} never
+exceeds the first, so we need only \(b_i=1\). For each remaining
+choice of \((b_0,b_1,b_2)\) we will show that the minimum excess
+\begin{equation}\label{eq:min}
+ \mathcal J=\min_{\substack{\sum E_i=0\\N_i\cdot E_i=h_i}}
+       \left\{\area+\sum_i(k_i y_i+f_i)-A\right\}
+\end{equation}
+is nonnegative. Here \(\area\) is signed area. Taking the smallest
+of these bounds then proves the desired inequality.
+
+\subsection{Removing the Slide}\label{sec:remove}
+There is a geometric reason for the constant \(C\).
+In the model triangle let \(O=W-n_4\) be the vertex of the upper
+heptagon where the two contacting sides meet (\Cref{fig:midpoints}).
+These sides pass through \(M_1,M_2\). On the slide the two
+velocities \(\dot E_1,\dot E_2\) are parallel to those sides.
+Thus at \(s=0\) only the base contributes to the change of area.
+Taking \(O\) as origin in \eqref{eq:variationarea} gives
+\[
+    -C=\left.\frac{d\area_s}{ds}\right|_{s=0}
+          =[M_0-O,Rn_0]=d/2-O_x .
+\]
+The correction \(Cs\) shifts the base midpoint just far enough
+to lie directly below \(O\).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{scope}[scale=2.55]
+    \coordinate (U) at (0,0);
+    \coordinate (V) at (1.900968868,0);
+    \coordinate (W) at (1.032921632,1.612520300);
+    \coordinate (P) at (1.255442566,.637592388);
+    \coordinate (F) at (1.255442566,0);
+    \coordinate (A) at ($(U)!.5!(V)$);
+    \coordinate (B) at ($(V)!.5!(W)$);
+    \coordinate (C) at ($(W)!.5!(U)$);
+    \coordinate (J) at ($(W)+({180+360/7}:1)$);
+    \coordinate (K) at ($(W)+({180+1080/7}:1)$);
+    \fill[sky] (U)--(V)--(W)--cycle;
+    \draw[ink,line width=.75pt] (U)--(V)--(W)--cycle;
+    \draw[lake,line width=1.05pt] (J)--(P)--(K);
+    \draw[ochre,densely dashed,line width=.9pt] (F)--(P);
+    \draw[ochre,thin] (1.18,0)--(1.18,.076)--(1.255442566,.076);
+    \draw[ochre,line width=1pt,-{Stealth[length=5pt]}] (A)--(F)
+         node[midway,above=4pt,inner sep=1pt] {\(C\)};
+    \foreach \id/\pos/\name in {U/below/U,V/below/V,W/above/W,
+            A/below/M_0,B/right/M_1,C/above left/M_2,P/below left/O}{
+       \markpt{\id}
+       \node[\pos=3pt,inner sep=1.1pt,text=ink] at (\id) {\(\name\)};}
+  \end{scope}
+  \begin{scope}[shift={(7.68,.04)},scale=4.13]
+    \coordinate (O) at (0,0);
+    \coordinate (D) at (.68,0);
+    \coordinate (H) at (68:.88);
+    \coordinate (Q) at (.68,.67437274);
+    \fill[sky] (O)--(D)--(Q)--(H)--cycle;
+    \draw[lake,line width=.9pt] (.68,-.08)--(.68,.86);
+    \draw[lake,line width=.9pt] ($(H)!-.38!(Q)$)--($(H)!1.42!(Q)$);
+    \draw[ink,line width=.75pt,-{Stealth}] (O)--(1.03,0)
+       node[right,inner sep=2pt] {\(N_j\)};
+    \draw[ink,line width=.75pt,-{Stealth}] (O)--(68:1.13)
+       node[right,inner sep=1pt] {\(-N_k\)};
+    \draw[ochre] (.205,0) arc(0:68:.205);
+    \node[text=ochre] at (34:.30){\(\alpha_i\)};
+    \draw[lake,thin] (.63,0)--(.63,.05)--(.68,.05);
+    \begin{scope}[shift={(H)},rotate=68]
+        \draw[lake,thin] (-.05,0)--(-.05,-.05)--(0,-.05);
+    \end{scope}
+    \draw (O)--(D) node[below=1pt,midway] {\(D_j/2\)};
+    \draw (O)--(H) node[left=4pt,midway] {\(U_k/2\)};
+    \markpt{O}\markpt{Q}
+    \fill[lake] (D) circle(.32pt) (H) circle(.32pt);
+    \node[below left,inner sep=2.5pt] at (O) {\(O\)};
+    \node[above right,inner sep=3.4pt] at (Q) {\(Q_k\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Finding the Minimum by Shifting the Midpoints}
+\label{fig:midpoints}
+\fignote{On the left, two sides of the upper heptagon meet at
+\(O\) and pass through \(M_1,M_2\). Shifting \(M_0\) to the right
+by \(C\) places it directly below \(O\). On the right, the
+general construction finds a vertex \(Q_k\) from its projections
+onto \(N_j\) and \(-N_k\), with \(O\) as origin.}
+\end{figure}
+
+Now take any of our affine corrections. Shift \(M_i\) by
+\(k_iN_i\) and draw the line through it parallel to \(RN_i\).
+If these three lines pass through one point, take it as the
+origin. Every term of the corrected derivative then vanishes
+separately, since \(\dot E_i\) is parallel to \(RN_i\).
+This gives the equations
+\begin{equation}\label{eq:balanced}
+          N_i\cdot M_i=-k_i,\qquad N_i\cdot E_i=h_i .
+\end{equation}
+These equations simply prescribe the projections of the two ends
+of each edge. Put
+\[
+  D_i=h_i-2k_i,\qquad U_i=h_i+2k_i,\qquad
+  S_i=D_j+U_k,\qquad R_i=D_j-U_k .
+\]
+At the vertex \(Q_k\) shared by the incoming side \(j\) and
+outgoing side \(k\) we require
+\begin{equation}\label{eq:vertex}
+           N_j\cdot Q_k=D_j/2,\qquad N_k\cdot Q_k=-U_k/2 .
+\end{equation}
+By \eqref{eq:threeangle} these two lines meet in one point. We can
+therefore construct all three vertices independently.
+
+\begin{lemma}\label{lem:slide}
+The vertices in \eqref{eq:vertex} give the unique minimum
+in \eqref{eq:min} up to translation. With
+\(T(x)=\tan(tx/2)\) and \(L(x)=\cot(tx/2)\),
+we have
+\begin{equation}\label{eq:excess}
+  16\mathcal J=16\Big(\sum_i f_i-A\Big)
+        +\sum_i\big[T(x_i)S_i^2-L(x_i)R_i^2\big].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write \(s_i=\sin\alpha_i,\ c_i=\cos\alpha_i\). Every change in
+the edges preserving the projections has the form
+\(\delta E_i=\lambda s_i RN_i\) for one \(\lambda\in\RR\).
+Indeed, \(\sum_i s_iN_i=0\) by the sine rule and the normals span
+the plane, so this is the only dependence up to scale.
+The linear term vanishes by \eqref{eq:balanced}. The increase in
+the objective is exactly the quadratic term
+\[
+     \tfrac12[\delta E_0,\delta E_1]
+                  =\tfrac12\lambda^2s_0s_1s_2 .
+\]
+This proves both minimality and uniqueness.
+
+To evaluate the minimum, write \(\xi_i^-=[N_i,Q_i]\),
+\(\xi_i^+=[N_i,Q_{i+1}]\), so \(y_i=\xi_i^+-\xi_i^-\).
+By \eqref{eq:vertex} the contribution from side \(i\) is
+\[
+   \tfrac12[Q_i,Q_{i+1}]+k_i y_i
+             =-\tfrac14(U_i \xi_i^-+D_i \xi_i^+).
+\]
+Group these terms by vertex. Since \(N_k=-c_iN_j+s_i RN_j\),
+\eqref{eq:vertex} gives
+\[
+    \xi_j^+=\frac{c_iD_j-U_k}{2s_i},\qquad
+    \xi_k^-=\frac{c_iU_k-D_j}{2s_i}.
+\]
+Thus the contribution at \(Q_k\) is
+\[
+  -\tfrac14(D_j \xi_j^++U_k \xi_k^-)
+    =\frac{2D_jU_k-c_i(D_j^2+U_k^2)}{8s_i}
+    =\frac{T(x_i)S_i^2-L(x_i)R_i^2}{16}.
+\]
+The last equality uses \(T(x_i)=(1-c_i)/s_i\) and
+\(L(x_i)=(1+c_i)/s_i\). Summing proves \eqref{eq:excess}.
+\end{proof}
+
+The formula pairs the two sides meeting at each vertex. When
+\(\alpha_i\) is small the large cotangent multiplies a
+\emph{difference} squared. This will let us bound the negative
+term even on intervals reaching zero.
+
+\section{A Polynomial in Two Orientation Variables}\label{sec:signs}
+The three \(z_i\) have a prescribed sum, so only two variables remain.
+We divide their domain into triangles. On each triangle we give a
+polynomial lower bound for \(16\mathcal J\) and write it in barycentric
+coordinates \(a,b,c\). Since
+\(a,b,c\ge0\) and \(a+b+c=1\), nonnegative coefficients suffice for the
+whole triangle. If the only zero coefficients are those of pure powers,
+then the polynomial can vanish only at a vertex. This will also settle
+the equality case.
+
+\subsection{Choosing the Slopes at the Vertices}\label{sec:slopes}
+Intersect the cube \([-1,1]^3\) with \(\sum_i z_i=Z\).
+For \(Z=\pm2\) we get a triangle with vertices the permutations of
+\((0,\pm1,\pm1)\) with matching signs. For \(Z=0\) we get a hexagon.
+Join its center to the six permutations of \((0,-1,1)\)
+(\Cref{fig:hex}). Retain the closed triangles allowed by
+\Cref{lem:patterns}. For example, \(241\) needs just the two
+triangles with \(z_1\ge0,\ z_2\le0\).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.93,font=\small]
+ \foreach \j in {0,...,5} {\coordinate (P\j) at ({90+\j*60}:1);}
+ \fill[mint] (P0)--(P1)--(P2)--(P3)--cycle;
+ \fill[sky] (P0)--(P5)--(P4)--(P3)--cycle;
+ \fill[saffron] (0,0)--(P0)--(P1)--cycle;
+ \draw[thick,ink] (P0)--(P1)--(P2)--(P3)--(P4)--(P5)--cycle;
+ \foreach \j in {0,...,5} {\draw[ink] (0,0)--(P\j);}
+ \draw[ochre,line width=.9pt] (0,0)--(P0)--(P1)--cycle;
+ \foreach \j in {0,...,5} {\markpt{P\j}}
+ \markpt{0,0}
+ \node[above]at(P0){\((0,-1,1)\)};
+ \node[below]at(P3){\((0,1,-1)\)};
+ \node[left]at(P1){\((-1,0,1)\)};
+ \node[left]at(P2){\((-1,1,0)\)};
+ \node[right]at(P4){\((1,0,-1)\)};
+ \node[right]at(P5){\((1,-1,0)\)};
+ \node[text=lake,anchor=east] at (-1.12,0) {\(z_0\le0\)};
+ \node[text=ink,anchor=west] at (1.12,0) {\(z_0\ge0\)};
+ \node[text=ochre] at (-.29,.49) {\(\ast\)};
+\end{tikzpicture}
+\caption{The Six Triangles When the Relative Orientations Sum to Zero}
+\label{fig:hex}
+\fignote{Pattern \(133\) uses the three triangles on the left. Pattern
+\(223\) uses all six, \(241\) the bottom two and \(421\) the two
+adjoining \((1,0,-1)\). The star marks the example in
+\Cref{sec:coefficients}. The center is \((0,0,0)\).}
+\end{figure}
+
+How should we choose \(\rho_i\) in \eqref{eq:clip}? On the
+model slide we need the full slope \(C\) along \(UV_s\) to
+cancel the linear term in \eqref{eq:slide}. This suggests a
+single rule for all the noncentral vertices.
+
+\begin{itemize}
+\item At a nonzero vertex use \(\rho_i=1\) for the index in
+\eqref{eq:recognize}, if any. Use zero elsewhere.
+\item At the center \((0,0,0)\) take \((\rho_0,\rho_1,\rho_2)\)
+equal to \((0,0,1)\) for \(133\), \((1,1/2,1)\) for \(223\)
+and \((0,0,0)\) for \(241\) and \(421\).
+\end{itemize}
+Interpolate each \(\rho_i\) affinely on every triangle. Since
+\(w_i=1-|z_i|\) is affine there, the vertex inequalities
+\(0\le\rho_i\le w_i\) hold throughout. We explain the choice
+\(1/2\) at the end of \Cref{sec:coefficients}.
+
+\subsection{Bounding Heights and Angles}
+We want lower bounds for the positive terms of \eqref{eq:excess}
+and upper bounds for the quantities subtracted. The approximations
+below agree with the original expressions at the model.
+
+\proofhead{The heights.}
+Put \(\eta=1-u\) and \(\beta=tv\). As a function of \(w_i\),
+the height \(h_i=u+\cos(t(1-w_i))\) satisfies
+\begin{align}
+ H_i&=m+\eta w_i+(\beta-\eta)w_i(1-w_i),\notag\\
+ 0&\le h_i-H_i\le \Delta_i=(2\eta-\beta)w_i(1-w_i).
+       \label{eq:heights}
+\end{align}
+Indeed, \(H_i\) and \(H_i+\Delta_i\) interpolate the height at
+0 and 1, matching its derivative respectively at 0 and 1.
+Its third derivative is \(-t^3\sin(t(1-w_i))\le0\).
+The two error products \(w_i^2(w_i-1)\) and \(w_i(w_i-1)^2\)
+have opposite signs, giving \eqref{eq:heights}. Here and below we
+use the interpolation error
+\(f^{(r)}(\xi)\prod_{k=1}^r(x-x_k)/r!\), with nodes repeated for
+matched derivatives. It follows by subtracting the interpolant and
+a multiple of the node product chosen to vanish also at \(x\), then
+applying Rolle's theorem \(r\) times.
+
+Write \(\widehat S_i,\widehat R_i\) for the expressions in
+\eqref{eq:excess} with \(H\) in place of \(h\).
+Since \(\eta<\beta<2\eta\), both heights lie in \([m,d]\).
+Thus \(S_i\ge\widehat S_i>0\) as \(m>2C\). Also
+\[
+ R_i^2\le \mathcal R_i:=\widehat R_i^2+
+       (\Delta_j+\Delta_k)\big[2\eta+4C(b_j\rho_j+b_k\rho_k)\big].
+\]
+For this last inequality factor the difference of squares. The first
+factor is bounded in magnitude by \(\Delta_j+\Delta_k\), and each
+of \(R_i,\widehat R_i\) has magnitude at most
+\(\eta+2C(b_j\rho_j+b_k\rho_k)\).
+
+\proofhead{The half-angles.}
+On each triangle \(x=x_i\) lies in \([n,n+1]\), with \(n\) its
+integer minimum at a vertex. For \(g=(-,-,-)\) this follows from
+\(x_i=\ell_i+z_j\), and for \(g=(-,-,+)\) from
+\[
+            (x_0,x_1,x_2)=(\ell_0+Z-z_0,\ell_1,\ell_2+z_0).
+\]
+Put \(q=x-n,\ p=1-q\) and denote values at \(n,n+1\) by subscripts
+0 and 1. Use the polynomials
+\begin{align}
+ \widehat T&=pT_0+qT_1-pq\{p(T_1-T_0-T'_0)+q(T'_1-T_1+T_0)\},
+       \label{eq:tan}\\
+ \widehat L&=pL_0+qL_1-pq(L'_1-L_1+L_0)\qquad(n>0).
+       \label{eq:cot}
+\end{align}
+The cubic in \eqref{eq:tan} matches \(T\) in value and derivative
+at both ends. The quadratic in \eqref{eq:cot} matches \(L\) at both
+ends and its derivative at the right. The interpolation error gives \(\widehat T\le T\) and
+\(\widehat L\ge L\), since \(T^{(4)}\ge0\) and \(L^{(3)}<0\).
+These signs follow by differentiating \(T'=t(1+T^2)/2\) and
+\(L'=-t(1+L^2)/2\).
+
+Replace \(T(x_i)S_i^2\) by \(\widehat T\widehat S_i^2\) and,
+for \(n>0\), replace \(L(x_i)R_i^2\) by \(\widehat L \mathcal R_i\).
+These replacements lower the right side of \eqref{eq:excess}.
+
+\proofhead{The interval starting at zero.}
+If \(n=0\) we cannot interpolate the cotangent at the left
+endpoint. But in every such interval
+\[
+             \rho_j=0,\qquad |w_j-w_k|\le x-\rho_k .
+\]
+Splitting the absolute value gives affine inequalities,
+so checking the vertices suffices. In \(243\) we have \(i=0\),
+\(x=w_1+w_2\)
+and all slopes vanish. In \(133\) the interval occurs at \(i=0\)
+with \(x=w_1\ge w_2=\rho_2\). In \(241\) it occurs at \(i=2\)
+with \(x=w_0\ge w_1\) and all slopes zero.
+
+The height has derivative at most \(\beta\) in magnitude. Hence
+\(|R_i|\le\beta(x-\rho_k)+2Cb_k\rho_k\). Apply Cauchy--Schwarz
+with weights \(x-\rho_k,\rho_k\). Their sum cancels the denominator
+in \(L(x)\le2/(tx)\), giving for \(x>0\)
+\[
+       L(x)R_i^2\le(2/t)\big[\beta^2(x-\rho_k)+4C^2 b_k\rho_k\big].
+\]
+Use this polynomial in place of \(\widehat L \mathcal R_i\).
+Every actual contact triple has \(x>0\).
+
+\begin{table}[t]
+\centering
+\caption{One Coefficient Test for All Nine Contact Patterns}
+\label{tab:signs}
+\small
+\renewcommand{\arraystretch}{1.07}
+\begin{tabular*}{.88\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Pattern & Triangles & Polynomials & Zeros & Positive bound\\
+\midrule
+\(333\) & 1 & 8 & 12 & 0.285\\
+\(243\) & 1 & 1 & 0 & 0.248\\
+\(423\) & 1 & 8 & 12 & 0.285\\
+\(133\) & 3 & 8 & 5 & 0.248\\
+\(223\) & 6 & 48 & 32 & 0.030\\
+\(241\) & 2 & 2 & 0 & 0.374\\
+\(421\) & 2 & 6 & 5 & 0.295\\
+\(113\) & 1 & 2 & 1 & 0.295\\
+\(221\) & 1 & 4 & 4 & 0.060\\
+\midrule
+Total & 18 & 87 & 71 & 0.030\\
+\bottomrule
+\end{tabular*}
+\fignote{Each polynomial has 36 coefficients. Where \(\rho_i\)
+vanishes on the whole triangle only \(b_i=1\) is used. The last
+column gives a strict lower bound for every nonzero coefficient.
+Repeated occurrences of a common vertex count separately.}
+\end{table}
+
+\subsection{Checking the Coefficients}\label{sec:coefficients}
+Each substituted expression is polynomial. The largest degree comes
+from \(\widehat T\widehat S_i^2\), a cubic times the square of a
+quadratic. If the vertices of a triangle are \(V_1,V_2,V_3\), write
+\(z=aV_1+bV_2+cV_3\). Represent each affine function by its values
+at the vertices, weighted by \(a,b,c\). Multiply each term of degree
+\(r\) by \((a+b+c)^{7-r}\) to make the polynomial homogeneous.
+
+\Needspace{5\baselineskip}
+\begin{lemma}[Coefficient calculation]\label{lem:signs}
+Of the \(87\cdot36=3{,}132\) ordinary monomial coefficients,
+\(3{,}061\) exceed \(0.030\). The remaining 71 are zero. They
+belong to pure powers at vertices satisfying \eqref{eq:recognize}
+with \(b_i=\rho_i=1\).
+\end{lemma}
+
+\begin{proof}
+We describe the finite calculation, including how to resolve a sign
+test whose interval contains zero. The coefficients are indexed by
+the 36 triples of nonnegative integers summing to seven. Use ordinary
+multiplication throughout, with no multinomial factors stripped off.
+In particular the coefficient at index \(e\) of a product is the sum
+over \(d+d'=e\) of the coefficients at \(d,d'\) multiplied together.
+For each triangle in \Cref{sec:slopes} use both values of \(b_i\)
+if \(\rho_i\) is positive at any vertex, and only 1 otherwise.
+Form \eqref{eq:affine} and \eqref{eq:excess} with the substitutions
+above and collect coefficients.
+
+For example, take \(223\) on the starred triangle in \Cref{fig:hex},
+with \(b_0=b_1=b_2=1\) and vertices
+\[
+      (0,0,0),\quad (0,-1,1),\quad (-1,0,1).
+\]
+Then \(z=(-c,-b,b+c)\), \(w=(a+b,a+c,a)\),
+\((\rho_0,\rho_1,\rho_2)=(a+b,c+a/2,a)\) and
+\(x=(2+c,2,3-c)\). The coefficient of \(ac^6\) lies between
+\(0.03008\) and \(0.03009\). It is among the smallest positive
+coefficients.
+
+The accompanying \code{coefficients.py} performs the additions and
+convolutions with interval endpoints rounded outward in units of
+\(10^{-14}\). The initial intervals are
+\[
+\begin{array}{rcccl}
+ 44879895051282&<&10^{14}t&<&44879895051283,\\
+ 90096886790241&<&10^{14}u&<&90096886790242,\\
+ 43388373911752&<&10^{14}v&<&43388373911759 .
+\end{array}
+\]
+For the first, use the alternating series in
+\(7t=16\arctan(1/5)-4\arctan(1/239)\), with 14 and 15 terms
+for the first arctangent and 4 and 5 for the second. For \(u\) isolate
+the root of its cubic in \((0.9,1)\), then use \(v^2=1-u^2\).
+Compute \(T(n)=\sin(nt)/(1+\cos(nt))\) using
+\((u+\mathrm i v)^n\), and \(L(n)=1/T(n)\) for \(n>0\).
+The strictly positive lower endpoints give the last column of
+\Cref{tab:signs}.
+
+\proofhead{Why the remaining coefficients vanish exactly.}
+For every interval containing zero the calculation checks the index is
+a pure power, the vertex data in the statement hold and all three
+angle intervals start at \(n\ge1\). A pure-power coefficient is the
+value at its vertex. The two other phases have absolute value one, so
+all \(w_j\) are 0 or 1 and all \(x_j\) are integer endpoints. Hence
+the height and half-angle substitutions are exact there.
+
+By \eqref{eq:recognize}, the projection equations give the model
+slide after relabeling and possibly reflecting. Only the correction
+on \(UV_s\) survives, and with \(b_i=\rho_i=1\) it is exactly \(Cs\).
+Thus the pure-power coefficient is zero, since by \eqref{eq:slide}
+\[
+        \mathcal J=\min_{s\in\RR}\big(\area_s+Cs-A\big)
+                  =\min_{s\in\RR}\tfrac12\sin(3t)s^2=0 .
+\]
+Only the model triangle attains this minimum.
+\end{proof}
+
+\proofhead{Why a quarter in the transfer?}
+Replace \(-z_i/4\) in \eqref{eq:edge} by \(-r z_i\), keeping
+the slopes of \Cref{sec:slopes}. In \(333\) and \(221\) take
+\((a,b,c)=(w_0,w_1,w_2)\) and \(b_0=b_1=b_2=1\). Since
+\(z_i=-(1-w_i)\) in \(333\) and \(z_i=1-w_i\) in \(221\), the
+change in the polynomial is
+\[
+           \pm32Cv(r-1/4)(ab+bc+ca)(a+b+c)^5 ,
+\]
+with the plus sign in \(333\). At \(r=1/4\) the coefficient of \(a^6c\)
+in \(333\) is \(0.285124\ldots\), while that of \(ac^6\) in \(221\)
+is \(0.060107\ldots\). Since \(32Cv>4.23\), the first
+becomes negative for \(r\le0.18\) and the second for \(r\ge0.265\).
+Thus two coefficients already restrict the parameter to a short interval.
+
+\proofhead{Why a half in the slope?}
+In \(223\) change just the middle slope parameter at the center
+of \Cref{fig:hex} to \(1-\mu\), \(0\le\mu\le1\). On the starred
+triangle this gives \(\rho_1=c+(1-\mu)a\).
+Take \((b_0,b_1,b_2)=(1,1,0)\). Even the edge \(b=0\)
+forces \(0.42<\mu<0.52\) for the coefficient test to work.
+Indeed the coefficients of \(a^3c^4\) and \(a^2c^5\) are concave
+quadratics in \(\mu\). The first is increasing up to \(0.42\) and
+is below \(-0.005\) there. The second is decreasing on \([0,1]\)
+and is below \(-0.006\) at \(0.52\). At \(1/2\) both exceed
+\(0.039\). The program recovers these quadratics from their
+values at \(0,1/2,1\) and checks the comparisons.
+
+\subsection{Equality and the Continuation Across an Edge}\label{sec:rigidity}
+\begin{proof}[Proof of \Cref{prop:local}]
+At a minimum of \eqref{eq:objective}, all three pairs touch by
+\Cref{lem:motion}. For each of the patterns in \Cref{lem:patterns},
+\Cref{lem:slide,lem:signs} bound every affine choice from below.
+Consequently \(f\ge A\) throughout the domain of
+\eqref{eq:objective}. If two barycentric coordinates are positive,
+a mixed monomial is positive and has positive coefficient, so equality
+requires a vertex from \Cref{lem:signs}. Its slide must be at the unique
+minimum just found. Thus equality requires a congruent copy of the
+model, including its heptagons. Conversely the model has zero transfers
+and area \(A\). For sides shorter than \(M\) the transfers
+are exactly \(F_i\), and \Cref{lem:long} handles all remaining
+triangles with strict inequality.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:hept}]
+The two inequalities in \eqref{eq:transferplan} follow from
+\Cref{prop:local} and the cancellation after \eqref{eq:piece}.
+\Cref{lem:average} gives the upper bound, and \eqref{eq:packing}
+attains it. A doubly periodic maximizer must have a model triangle
+at every face of its triangulation.
+
+The model has three distinct side lengths \(UV,VW,WU\), respectively
+\(1.9009\ldots\), \(1.8313\ldots\) and \(1.9149\ldots\). Its neighbor
+across a side can be obtained in only two ways. An isometry
+taking one to the other must preserve the shared side as a set and
+exchange its two half-planes. It either reflects across the side or
+turns through \(180^\circ\) about its midpoint.
+
+Across \(UV\) the half-turn would invert the two identically oriented
+heptagons, so reflection is forced. Across either sloping side,
+reflection would require that line to be a symmetry axis at the
+endpoints. The axes have directions that are integer multiples of
+\(t\), so \eqref{eq:anglesmodel} rules this out. The half-turn is
+therefore forced. In \eqref{eq:packing}, join consecutive centers in
+each row and each center to the two bracketing centers in each adjacent
+row. These triangles tile the strips and have exactly these continuations.
+Match one triangle and continue across edges. Every triangle is
+reached this way, since a path between any two face interiors can
+be chosen to avoid the vertices and cross finitely many edges.
+This proves uniqueness.
+\end{proof}
+
+\proofhead{A second check of the coefficients.}
+We can recover the coefficients without polynomial
+multiplication. The accompanying \code{independent.py} evaluates each
+polynomial in ball arithmetic at the 36 points with \(7a,7b,7c\)
+nonnegative integers summing to 7. These values determine the
+polynomial on \(a+b+c=1\), since for \(i+j+k=7\) the products
+\[
+                \binom{7a}{i}\binom{7b}{j}\binom{7c}{k}
+\]
+are one at their own grid point and zero at every other one. Solving
+for the ordinary homogeneous coefficients gives enclosures contained
+in the corresponding intervals of \Cref{lem:signs}. The grid is used
+to recover coefficients. Positivity at grid points alone would not
+prove the inequality between them.
+
+\section{Two Inscribed Rectangles}\label{sec:rectangles}
+We turn to \Cref{thm:universal}. For the heptagon the rectangle in
+\Cref{fig:two} supplied a packing and told us what upper bound to
+prove. For a general body \(K\) we need only the packing. By
+\Cref{lem:construct} it suffices to show
+\begin{equation}\label{eq:target}
+              |K|\ge 2T\Delta,\qquad T=\frac{22}{25},
+\end{equation}
+where \(S,F,\Delta\) are as in \eqref{eq:half}. The ratio \(|K|/\Delta\)
+is unchanged by an invertible affine map, since both areas scale
+by the absolute determinant. We will choose coordinates in which
+two inscribed parallelograms of area \(\Delta\) become rectangles
+with their side lengths interchanged.
+
+\subsection{Strict Convexity and Section Lengths}\label{sec:smooth}
+By the continuity in \Cref{sec:common}, it suffices to prove
+\eqref{eq:target} for strictly convex bodies. Indeed, each point
+outside \(K\) can be separated from \(K\) by a line and hence
+excluded by a sufficiently large closed disk containing \(K\).
+Take one such disk. The part of it outside an open
+\(\varepsilon\)-neighborhood of \(K\) is compact, so finitely many
+more disks suffice to exclude that part. Their intersection with
+the first disk is strictly convex and tends to \(K\) as
+\(\varepsilon\) tends to zero.
+
+For a strictly convex body the horizontal section length is
+strictly concave in height. Interpolating between the endpoints of
+any two different sections places both interpolated points in the
+interior. The length is continuous, including at the two extreme
+heights, where it vanishes. Thus every length strictly between zero
+and the maximum occurs twice, and the separation of these two sections
+decreases continuously to zero as the length increases to the maximum.
+
+\subsection{Choosing Two Directions Together}\label{sec:variation}
+For a fixed chord vector, consider the displacement from one
+extreme chord to the other. We look for two vectors so that each
+points along the displacement for the other. We also want the two
+resulting parallelograms to have the same area \(\Delta\).
+
+\begin{proposition}\label{prop:rectangles}
+Every plane convex body \(K\) admits affine coordinates in which it
+has horizontal and vertical chords of length at least 2 and its
+boundary contains the corners of two axis-parallel rectangles,
+\(1\) by \(D\) and \(D\) by \(1\), where \(D=\Delta(K)\) in these
+coordinates. The rectangles may have different centers.
+\end{proposition}
+
+\begin{proof}
+First assume that \(K\) is strictly convex.
+The \emph{covariogram} \(G(z)=|K\cap(K+z)|\) measures how much of \(K\)
+a translate covers. For nonzero \(z\) in the interior of \(K-K\), let
+\(p,q\) be the starting points of the two extreme chords of vector \(z\),
+ordered so that \([z,p-q]>0\). Strict convexity makes both chords
+unique, with all four endpoints on the boundary. Put \(B(z)=p-q\), so
+\(F(z)=[z,B(z)]\).
+
+The directional derivative of the covariogram is
+\begin{equation}\label{eq:gradient}
+                      dG(z)[\xi]=[B(z),\xi].
+\end{equation}
+We give a slicing argument that also applies at corners. For
+\(C^1\) bodies see \citet[Theorem~3.1]{AB}.
+With \(z\) pointing right as in \Cref{fig:overlap}, the boundaries
+of \(K\) and \(K+z\) meet precisely at \(p+z\) and \(q+z\).
+Indeed the horizontal sections of length \(|z|\) are exactly the
+two chosen ones. The counterclockwise arc of \(\partial(K+z)\)
+inside \(K\) goes from \(p+z\) to \(q+z\).
+
+Now use oriented coordinates with the unit vector \(\xi\) pointing
+right. On each horizontal line the moving interval translates to
+the right at unit speed. The derivative of the overlap length counts
+its right endpoint inside \(K\) with sign \(+1\) and its left
+endpoint with sign \(-1\). Ignore the finitely many heights of
+intersections and extreme points. The difference quotients are
+bounded by 2 and supported on a bounded interval of heights.
+Integrating gives the net rise along the arc, since we traverse the
+right boundary upward and the left boundary downward. This is
+\([\xi,q-p]=[B(z),\xi]\), proving \eqref{eq:gradient} by scaling.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+  \begin{scope}[scale=1.98,xslant=.31]
+    \draw[ink,line width=.75pt,fill=sky] (0,0) circle(1);
+    \draw[ochre,line width=.7pt,fill=saffron] (-.5,-.8660254) rectangle (.5,.8660254);
+    \draw[lake,line width=1.03pt,-{Stealth},shorten >=2.2pt]
+                 (-.5,-.8660254)--(-.5,.8660254)
+                 node[inner sep=1pt,midway,sloped,above=2pt] {\(B(z)\)};
+    \draw[ochre,line width=.98pt,-{Stealth},shorten >=2.2pt]
+                 (-.5,.8660254)--(.5,.8660254)
+                 node[below=1.7pt,midway,inner sep=1.1pt] {\(z\)};
+    \draw[ochre,line width=.98pt,-{Stealth},shorten >=2.2pt]
+                 (-.5,-.8660254)--(.5,-.8660254)
+                 node[above=1.7pt,midway,inner sep=1.1pt] {\(z\)};
+    \node[text=ochre] at (0,0) {\(F(z)\)};
+    \foreach \x/\y/\name/\dir in {-.5/.8660254/p/above left,
+             -.5/-.8660254/q/below left,.5/.8660254/p+z/above right,
+             .5/-.8660254/q+z/below right}{
+       \markpt{\x,\y}
+       \node[\dir=2pt,inner sep=2.4pt,text=ink] at (\x,\y) {\(\name\)};}
+    \node[text=ink] at (.72,0) {\(K\)};
+  \end{scope}
+  \begin{scope}[shift={(6.58,0)},scale=1.98,xslant=.31]
+    \fill[sky] (0,0) circle(1);
+    \fill[mint] (1,0) circle(1);
+    \begin{scope}
+      \clip (1,0) circle(1);
+      \fill[saffron] (0,0) circle(1);
+    \end{scope}
+    \draw[ink,line width=.75pt] (0,0) circle(1);
+    \draw[lake,line width=.75pt] (1,0) circle(1);
+    \draw[ochre,line width=1.3pt] (.5,.8660254) arc (120:240:1);
+    \draw[ochre,line width=1.2pt,-{Stealth[length=4.7pt]}]
+             (.0603074,.34202014) arc(160:184:1);
+    \markpt{.5,.8660254}\markpt{.5,-.8660254}
+    \node[above=8pt,inner sep=2pt,text=ink] at (.5,.8660254) {\(p+z\)};
+    \node[below=8pt,inner sep=2pt,text=ink] at (.5,-.8660254) {\(q+z\)};
+    \node[text=ochre] at (.5,0) {\(G(z)\)};
+    \node[text=ink] at (-.5,0) {\(K\)};
+    \node[text=lake] at (1.5,0) {\(K+z\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The Area Lost When a Translate Moves}
+\label{fig:overlap}
+\fignote{On the left the two extreme segments of vector \(z\)
+enclose a parallelogram of area \(F(z)=[z,B(z)]\). On the right
+the moving arc of the overlap runs from \(p+z\) to \(q+z\). Its
+endpoint displacement is \(-B(z)\). When the translate moves with
+velocity \(z\), the area of overlap decreases at rate \(F(z)\).}
+\end{figure}
+
+Radial motion of the translate therefore has derivative
+\(dG(z)[z]=-F(z)\). We want this loss to equal \(\Delta\).
+The log of a determinant has radial derivative one in \emph{either}
+argument. This suggests maximizing
+\begin{equation}\label{eq:variation}
+              G(z)+G(w)+\Delta\log[z,w]
+        \quad\text{over }z,w\in S,\quad [z,w]>0 .
+\end{equation}
+A maximum exists because the covariograms are bounded, \(S\) is compact
+and the expression tends to \(-\infty\) at zero determinant. Both
+vectors are nonzero and interior to \(K-K=2S\).
+
+Let \(L\) denote the derivative in the first argument. Moving
+toward any \(z'\in S\) gives \(L(z')\le L(z)\). If \(L\ne0\),
+then \(z\in\partial S\) and \(L(z)>0\), since \(S\) contains a
+neighborhood of 0. But there \(L(z)=\Delta-F(z)\le0\).
+Thus both partial derivatives vanish by the same argument.
+Substituting \eqref{eq:gradient} gives
+\[
+                 B(z)=\frac{\Delta}{[z,w]}w,\qquad
+                 B(w)=-\frac{\Delta}{[z,w]}z .
+\]
+Send \(z,w\) to the coordinate vectors. This linear map divides areas by
+\([z,w]\), so \(D=\Delta/[z,w]\). The horizontal unit chords differ by the vector
+\((0,D)\) and the vertical unit chords by \((-D,0)\). Finally
+\(z,w\in S\) supply chords of twice the respective vectors.
+
+For general \(K\) take the strictly convex approximations of
+\Cref{sec:smooth}. Work in the original coordinates, writing
+\(\Delta\) for the minimum in \eqref{eq:half} for each approximation.
+Each of \(B(z),B(w)\) is a difference of points of the body, so
+\[
+              \frac{\Delta^2}{[z,w]}=[B(z),B(w)]\le \operatorname{diam}(K)^2,
+\]
+where \(K\) here denotes the approximating body. The determinants
+therefore stay bounded away from zero by continuity of \(\Delta\)
+and boundedness of the diameters. Pass to a convergent
+subsequence of the pairs and all chord endpoints. Boundary points
+converge to boundary points since compact subsets of the interior
+persist. The limiting change of coordinates is invertible and gives
+the desired rectangles and chords.
+\end{proof}
+
+We have not required the maximizing vectors to be on \(\partial S\).
+The unit sides need only be \emph{at most} half as long as a
+longest parallel chord.
+
+\subsection{A Polygon of Known Area}\label{sec:points}
+Suppose a strictly convex body violates \eqref{eq:target}. Use the
+coordinates of \Cref{prop:rectangles} from now on. Then \(|K|<2TD\).
+The two perpendicular chords of length 2 give \(|K|\ge2\). Indeed,
+use one as base and the ends of the other as apices. If the apices
+are on opposite sides, add the triangle areas. If they are on the
+same side, the larger triangle alone suffices. In particular \(D>1\).
+
+Translate the \(1\) by \(D\) rectangle to have center 0, and denote
+the center of the \(D\) by 1 rectangle by \((x,y)\). By reflections
+and, if necessary, interchanging the axes and the roles of the
+rectangles, take \(x\ge y\ge0\). Put
+\[
+                       s=(D-1)/2,\qquad r=1-D/2 .
+\]
+The two horizontal sections of length \(D\) lie strictly between the
+two of length 1, by strict concavity of section length. The same holds
+for vertical sections. Hence \(0\le y\le x\le s\). Strict convexity ensures
+that each side of a rectangle is the entire section on its line.
+
+For \(1<D<2\), choose one horizontal and one vertical section of
+length 2. Such sections exist between the respective sections of
+length \(D\) by continuity and \Cref{prop:rectangles}. Write their
+centers as \((x+h,y+c)\) and \((-a,-b)\), respectively. The
+horizontal section covers the whole abscissa interval of the two
+horizontal sections of length \(D\), since these have the same
+projection and \(K\) is convex. Likewise for the vertical section.
+For example, the vertical section lies at abscissa
+\(-a\in[-1/2,1/2]\), and its projection \([-1-b,1-b]\)
+contains \([-D/2,D/2]\). We obtain
+\begin{equation}\label{eq:coords}
+             |a|,|c|\le1/2,\qquad |b|,|h|\le r .
+\end{equation}
+These sections and the rectangles give twelve boundary points
+\(P_i\), listed counterclockwise in \Cref{tab:points} and drawn
+in \Cref{fig:twelve}.
+The order follows by traversing the right and left boundaries
+in height order. For example, on the right we meet the lower
+unit section, the lower section of length \(D\), the section of
+length 2 and then the two upper sections. The vertical chord ends
+lie on the bottom and top arcs between the unit section ends, by the
+same argument with the axes interchanged.
+
+\begin{table}[t]
+\centering
+\caption{The Boundary Points in the Coordinates of the Two Rectangles}
+\label{tab:points}
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{.88\textwidth}{@{\extracolsep{\fill}}rlrl@{}}
+\toprule
+\(i\)&\(P_i\)&\(i\)&\(P_i\)\\
+\midrule
+0&\((-a,-1-b)\)&6&\((-a,1-b)\)\\
+1&\((1/2,-D/2)\)&7&\((-1/2,D/2)\)\\
+2&\((x+D/2,y-1/2)\)&8&\((x-D/2,y+1/2)\)\\
+3&\((x+h+1,y+c)\)&9&\((x+h-1,y+c)\)\\
+4&\((x+D/2,y+1/2)\)&10&\((x-D/2,y-1/2)\)\\
+5&\((1/2,D/2)\)&11&\((-1/2,-D/2)\)\\
+\bottomrule
+\end{tabular*}
+\fignote{Indices \(0,3,6,9\) are the ends of the two additional
+chords of length 2. For \(D\ge2\) omit them, retaining the order
+of the other eight points.}
+\end{table}
+
+Let \(P\) be the polygon given by \Cref{tab:points}, with eight
+or twelve vertices as indicated there.
+
+\Needspace{.16\textheight}
+\begin{lemma}\label{lem:det}
+In these coordinates,
+\begin{equation}\label{eq:polyarea}
+         2|P|=\begin{cases}
+                 3+D^2 & D<2,\\
+                 D^2+2D-1 & D\ge2 .
+             \end{cases}
+  \qquad\text{and}\qquad
+         \ell:=\frac{579}{400}<D<\frac94 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+First use only the eight rectangle corners, for any \(D>1\).
+Their convex hull consists of the \(D\) by 1 rectangle and two
+trapezoids. The parallel sides of each trapezoid have lengths
+1 and \(D\), and the two heights add to \(D-1\). This gives
+twice the area as
+\[
+                  2D+(1+D)(D-1)=D^2+2D-1 .
+\]
+For \(D<2\), inserting \(P_0,P_3,P_6,P_9\) adds four triangles
+on unit bases. The top and bottom heights add to \(2-D\).
+So do the left and right heights. Thus the area increases by
+\(2-D\), giving the first line of \eqref{eq:polyarea}.
+
+In both cases \(3+D^2\le2|P|\le2|K|<4TD\). The quadratic
+\(D^2-4TD+3\) decreases up to \(2T>\ell\) and has value
+\(9/160000\) at \(\ell\), so \(D>\ell\). At the other end
+\(D^2+2D-1-4TD\) is positive at \(9/4\) and increasing thereafter.
+\end{proof}
+
+The polygon alone recovers the bound of \citet{KK}, since
+\[
+               \frac{|K|}{2D}\ge\frac{3+D^2}{4D}
+                         \ge\frac{\sqrt3}{2}.
+\]
+For the disk of radius one, take the two coordinate vectors
+in \eqref{eq:half}. Then \(D=\sqrt3\) and the polygon is a
+regular dodecagon of area 3 (\Cref{fig:twelve}). The estimate
+loses the entire area \(\pi-3\) between the polygon and the disk.
+
+For \(D<2\), each consecutive turn of the twelve-point polygon is
+nonnegative. The turn at \(P_1\), for example, is
+\((1/2+a)(s+y)-(r+b)(s+x)\). Taking the analogous turns at the
+other three corners of the same rectangle gives, for
+\(i,j\in\{-1,1\}\),
+\begin{equation}\label{eq:turns}
+       (s+ix)(r+jb)\le(1/2+ia)(s+jy),
+\end{equation}
+where the choice \(i=j=1\) comes from \(P_1\). The turns at the
+corners of the second rectangle give the same inequalities with
+\(x,y\), \(a,c\) and \(b,h\) exchanged simultaneously. All four
+factors are nonnegative.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{scope}[scale=2.35]
+ \draw[ochre,fill=saffron,line width=.72pt] (0,0) circle(1);
+ \draw[ink,line width=.66pt,fill=sky]
+     (-90:1) \foreach \i in {1,...,11}{--({30*\i-90}:1)} --cycle;
+ \foreach \y/\x/\len in {-.866025/.5/1,-.5/.866025/{\sqrt3},0/1/2,
+                                      .5/.866025/{\sqrt3},.866025/.5/1}{
+    \draw[ink,thin] (-\x,\y)--(\x,\y) node[midway,fill=sky,
+                     inner sep=1pt,text=ink,font=\footnotesize] {\(\len\)};}
+ \foreach \i in {0,...,11}{\fill[ink] ({30*\i}:1) circle (.83pt);}
+ \node[text=ink] at (0,-1.39) {Disk of radius one};
+\end{scope}
+\begin{scope}[shift={(7,0)},scale=2.35]
+ \coordinate (V0) at (-.05,-1.02);
+ \coordinate (V1) at (.5,-.865);
+ \coordinate (V2) at (.975,-.445);
+ \coordinate (V3) at (1.05,.125);
+ \coordinate (V4) at (.975,.555);
+ \coordinate (V5) at (.5,.865);
+ \coordinate (V6) at (-.05,.98);
+ \coordinate (V7) at (-.5,.865);
+ \coordinate (V8) at (-.755,.555);
+ \coordinate (V9) at (-.95,.125);
+ \coordinate (V10) at (-.755,-.445);
+ \coordinate (V11) at (-.5,-.865);
+ \draw[steel,fill=black!3,line width=.56pt] (V0)
+       \foreach \i in {1,...,11}{--(V\i)}--cycle;
+ \foreach \a/\b/\c in {11/0/1,2/3/4,5/6/7,8/9/10}
+    \fill[saffron] (V\a)--(V\b)--(V\c)--cycle;
+ \fill[sky] (V11) rectangle (V5);
+ \fill[mint,opacity=.74] (V10) rectangle (V4);
+ \draw[ink,line width=.94pt] (V11) rectangle (V5);
+ \draw[lake,line width=.94pt] (V10) rectangle (V4);
+ \draw[ochre,dashed,line width=.78pt] (V0)--(V6) (V3)--(V9);
+ \foreach \i/\pos in {0/-93,1/-60,2/-27,3/5,4/28,5/60,6/93,
+                        7/120,8/144,9/175,10/208,11/240}{
+    \markpt{V\i}
+    \node[font=\footnotesize,text=ink] at ($(V\i)+(\pos:.17)$) {\(\i\)};}
+ \node[text=ink] at (0,-1.39) {Two rectangles and two chords};
+\end{scope}
+\end{tikzpicture}
+\caption{The Area Determined by Two Rectangles}
+\label{fig:twelve}
+\fignote{On the left \(D=\sqrt3\) and the polygon has area 3.
+On the right the rectangles have different centers. The dashed
+chords have length 2. Their endpoints add four triangles of total
+area \(2-D\) to the hull of the rectangles. Numbers refer to
+\Cref{tab:points}.}
+\end{figure}
+
+\section{How Much Area Must Lie Outside the Polygon?}\label{sec:caps}
+We know the area of \(P\), even though we do not know its shape.
+If \(D<2\), the area still available under the counterexample
+assumption is less than
+\[
+    2TD-\frac{3+D^2}{2}
+       =\frac{4T^2-3-(D-2T)^2}{2}\le 0.0488 .
+\]
+For \(D\ge2\) it is less than \(0.02\). The next step is to find
+out \emph{where} this area is needed. The condition \(F(z)\ge D\)
+for every \(z\in\partial S\) will give linear inequalities on the
+area outside particular edges of \(P\).
+
+\subsection{One Variable for Each Edge}
+Number the vertices \(P_0,\ldots,P_{n-1}\) cyclically, with \(n=12\)
+or \(8\). In the latter case renumber the retained vertices starting
+at the former \(P_1\). For \(E_i=P_{i+1}-P_i\) put
+\[
+              d_i=\max_{Z\in K}[Z-P_i,E_i] .
+\]
+The part of \(K\) on the outer side of edge \(i\) is a \emph{cap}. The number
+\(d_i\) is the length of the edge times the height of the cap. Thus
+the cap contains a triangle of area \(d_i/2\).
+
+The caps have disjoint interiors. Indeed, the open boundary arc
+between consecutive vertices is outside its own edge and inside
+all the others. This follows from strict convexity, since a line
+through two boundary points separates the two open arcs between
+them. The cap is the convex hull of its closed arc and so remains
+in the inner half-planes of the other edges. Consequently
+\begin{equation}\label{eq:cap}
+      d_i\ge0,\qquad \sum_i d_i\le 2|K|-2|P|
+                     <4TD-2|P|=:e .
+\end{equation}
+
+\proofhead{One rule for adding edge inequalities.}
+Our three estimates use the same operation. Given a point \(Z\),
+associate to each chosen edge \(j\) an offset \(Y_j\) such that
+\(Z+Y_j\in K\). For any reference point \(O\) and weights
+\(c_j\ge0\), putting \(V=\sum_j c_j E_j\) gives
+\begin{equation}\label{eq:project}
+ [Z-O,V]\le\sum_j c_j\big(d_j+[P_j-O-Y_j,E_j]\big).
+\end{equation}
+This just adds \([Z+Y_j-P_j,E_j]\le d_j\) with weights \(c_j\).
+One may use an edge more than once. The choice of \(V\) determines
+which component of \(Z\) remains. The choice \(V=0\) eliminates it.
+
+First bound the height of a single cap (\Cref{fig:caps}).
+Write \(a=E_{i-1}, b=E_i, c=E_{i+1}\). When \([a,c]>0\),
+\[
+     b=\frac{[b,c]}{[a,c]}a+\frac{[a,b]}{[a,c]}c .
+\]
+Take \(Z\) highest in cap \(i\). Apply \eqref{eq:project} with
+\(V=b,\ O=P_i\) and zero offsets. Since \(Z\) is inside the two
+neighboring half-planes, we can use zero in place of their \(d_j\).
+The term for \(a\) vanishes and the one for \(c\) gives
+\begin{equation}\label{eq:single}
+                      d_i\le\frac{[a,b][b,c]}{[a,c]} .
+\end{equation}
+
+\subsection{Testing a Direction}\label{sec:chord}
+Take a segment from a vertex \(P_k\) of \(P\) to a point on edge
+\(i\), with vector
+\[
+        X=P_i+tE_i-P_k,\qquad 0\le t\le1,\qquad W=[X,E_i]>0 .
+\]
+The segment lies in \(K\). Write the vector of a longest parallel
+chord as \(\lambda X\), where \(\lambda\ge1\)
+and \(\lambda X\in\partial(K-K)\). The unknown \(\lambda\) changes
+the two half-length chords and requires extra room for the
+longest chord itself. We use the second effect to bound the first.
+
+Let \(Z_+,Z_-\) be the starting points of the extreme chords of
+vector \(\lambda X/2\), ordered as in \eqref{eq:half}. Then
+\begin{equation}\label{eq:need}
+ [X,Z_+-Z_-]=\frac{2}{\lambda}F(\lambda X/2)
+                  \ge\frac{2D}{\lambda}\ge 2D(2-\lambda),
+\end{equation}
+where the last inequality is the tangent bound for the reciprocal at 1.
+To bound each of the two terms on the left, choose for each
+\(\sigma\in\{+1,-1\}\) two edges \(l,r\) and
+\(\alpha,\beta\ge0\) with
+\begin{equation}\label{eq:cone}
+                       V=\alpha E_l+\beta E_r=-\sigma X .
+\end{equation}
+Take \(A_l,B_r\) anywhere on their edge lines. In
+\eqref{eq:project} use \(Z=Z_\sigma,\ O=A_l\) and offsets
+\(0,\lambda X/2\), testing the two endpoints of the chord.
+Since \([Z_\sigma-A_l,V]=\sigma[X,Z_\sigma-A_l]\), we get
+\begin{equation}\label{eq:ends}
+       \sigma[X,Z_\sigma]\le L_\sigma-(\lambda-1)C_\sigma
+                                  +\alpha d_l+\beta d_r,
+\end{equation}
+where
+\[
+ L_\sigma=\sigma[X,A_l]+\beta[B_r-A_l-X/2,E_r],
+                \qquad C_\sigma=\tfrac12\beta[X,E_r].
+\]
+In particular \(L_\sigma\) is the constant obtained with \(\lambda=1\).
+Moving either reference point along its edge line leaves the inequality
+unchanged. This freedom is useful when bounding the formula over a
+range of polygons.
+
+Write \(L=L_++L_-\), \(C=C_++C_-\). Adding \eqref{eq:ends} over
+the two signs and using \eqref{eq:need} yields
+\begin{equation}\label{eq:longer}
+       2D-L\le \sum_\sigma(\alpha d_l+\beta d_r)
+                                  +(2D-C)(\lambda-1).
+\end{equation}
+
+\proofhead{How much longer can the chord be?}
+Choose \(q_j\ge0\) with \(\sum_j q_j E_j=-E_i\). Taking all
+edges except \(i\) with weight one always works, since the polygon
+closes. We will prefer edges close to \(P_k\). Put
+\(g_j=[P_j-P_k,E_j]\ge0\). The gap \(g_j\) vanishes on both
+edges incident to \(P_k\). Apply \eqref{eq:project} with \(Z\)
+the start of a longest chord, \(O=P_k\) and
+\(V=E_i+\sum_jq_jE_j=0\). Use offset \(\lambda X\) on the
+first edge and zero in the sum. The first determinant on the
+right is \([P_i-P_k-\lambda X,E_i]=(1-\lambda)W\). Thus
+\begin{equation}\label{eq:stretch}
+                (\lambda-1)W\le d_i+\sum_j q_j(d_j+g_j).
+\end{equation}
+Substitute \eqref{eq:stretch} in \eqref{eq:longer} when \(2D-C>0\).
+Otherwise the last term in \eqref{eq:longer} is already nonpositive.
+We have proved the following test.
+
+\begin{lemma}[Directional inequality]\label{lem:direction}
+For any choices satisfying the preceding conditions, put
+\(p=\max\{0,2D-C\}/W\). Then
+\begin{equation}\label{eq:test}
+    \sum_\sigma(\alpha d_l+\beta d_r)
+            +p\Big(d_i+\sum_j q_jd_j\Big)
+                       \ge 2D-L-p\sum_j q_jg_j .
+\end{equation}
+\end{lemma}
+
+For a fixed polygon only the \(d_j\) remain unknown. In particular
+we can use \eqref{eq:test} without locating any of the three chords
+of \(K\).
+
+\subsection{An Example Requiring Two Directions}\label{sec:twoexample}
+Take \(D=5/3\) and all six offsets \(x,y,a,b,c,h\) equal to zero.
+The twelve-point polygon has quarter-turn symmetry. We make no
+symmetry assumption on \(K\). Here \eqref{eq:cap} requires
+\(\sum_j d_j<4/45\).
+
+Use \(i=1,\ k=7,\ t=1\), so \(X=P_2-P_7=(4/3,-4/3)\) and
+\(W=8/9\) (\Cref{fig:caps}). For the two signs use
+\[
+       -X=2E_5+2E_3,\qquad X=2E_9+2E_{11}.
+\]
+In each pair take the first edge at the start and the second at the
+end of the half-length chord. Substitution gives
+\(C_+=C_-=4/9\) and \(L_+=L_-=14/9\).
+Since \(-E_1=E_7\), we can take \(q_7=1\) with all other \(q_j=0\).
+Then \(g_7=0\), \(p=11/4\) and \eqref{eq:test} reads
+\begin{equation}\label{eq:rowexample}
+        2(d_3+d_5+d_9+d_{11})+\tfrac{11}{4}(d_1+d_7)
+                               \ge \tfrac29 .
+\end{equation}
+This test alone is consistent with \eqref{eq:cap} and \eqref{eq:single}. Set
+\(d_1=d_7=4/99\) and all other \(d_j=0\). The left side is
+\(2/9\), the total \(8/99\) is less than \(4/45\) and
+\eqref{eq:single} allows up to \(1/18\) at each of edges 1 and 7.
+
+Now turn the test by a quarter-turn, adding three to every index
+modulo 12. The resulting inequality has only even indices.
+In each inequality the greatest coefficient is \(11/4\), so
+\[
+       \sum_{j\ {\rm odd}} d_j\ge \frac{2/9}{11/4}=\frac8{99},
+       \qquad \sum_{j\ {\rm even}} d_j\ge\frac8{99}.
+\]
+Each sum requires at least ten elevenths of the total available.
+Together they force \(\sum_jd_j\ge16/99>4/45\).
+The contradiction uses only the symmetry of the known polygon.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+ \begin{scope}[x=1.22cm,y=1.22cm]
+  \fill[saffron] (0,0)--(1.5,-1.5)--(3,0)--cycle;
+  \draw[steel,thin,dashed] (0,0)--(1.5,-1.5)--(3,0);
+  \draw[ink,line width=.75pt] (-.83,.83)--(0,0)
+       (3,0)--(3.83,.83);
+  \fill[sky] (0,0) .. controls (1,-.76) and (2,-.76) .. (3,0)--cycle;
+  \fill[mint] (0,0)--(1.5,-.57)--(3,0)--cycle;
+  \draw[lake,line width=.65pt] (0,0)--(1.5,-.57)--(3,0);
+  \draw[ochre,line width=.8pt] (0,0) .. controls (1,-.76) and (2,-.76) .. (3,0);
+  \draw[ink,thick] (0,0)--(3,0);
+  \draw[steel,dashed] (1.5,0)--(1.5,-.57);
+  \foreach \p in {{0,0},{3,0},{1.5,-.57},{1.5,-1.5}}{\markpt{\p}}
+  \node[above right=1pt,text=ink] at (0,0) {\(P_i\)};
+  \node[above left=1pt,text=ink] at (3,0) {\(P_{i+1}\)};
+  \node[above,text=ink] at (1.5,0) {\(E_i\)};
+  \node[below=2pt,text=ochre] at (1.5,-.57) {\(Z\)};
+  \node[text=ink] at (1.5,-2.62) {One cap};
+ \end{scope}
+ \begin{scope}[shift={(9.12,-.44)},scale=1.93]
+  \coordinate (P0) at (0,-1);
+  \coordinate (P1) at (.5,-.833333);
+  \coordinate (P2) at (.833333,-.5);
+  \foreach \i in {0,...,8}{
+     \pgfmathtruncatemacro{\k}{\i+3}
+     \coordinate (P\k) at ($(0,0)!1!90:(P\i)$);}
+  \fill[black!2] (P0) \foreach \i in {1,...,11}{--(P\i)}--cycle;
+  \foreach \i in {0,...,11}{
+      \pgfmathtruncatemacro{\k}{mod(\i+1,12)}
+      \ifodd\i
+        \draw[ink,line width=1.32pt] (P\i)--(P\k);
+      \else
+        \draw[lake,line width=1.32pt,densely dashed] (P\i)--(P\k);
+      \fi
+      \markpt{P\i}
+      \node[font=\footnotesize,text=ink] at ($(0,0)!1.19!(P\i)$) {\(\i\)};}
+  \draw[ochre,line width=.85pt,-{Stealth},shorten >=2pt,shorten <=2pt] (P7)--(P2)
+     node[pos=.63,above right,inner sep=1pt] {\(X\)};
+  \draw[ochre,line width=.85pt,dashed,-{Stealth},shorten >=2pt,shorten <=2pt] (P10)--(P5);
+  \node[text=ink] at (0,-1.43) {Two directions};
+ \end{scope}
+\end{tikzpicture}
+\caption{Bounding the Area of a Cap and Using Disjoint Sets of Caps}
+\label{fig:caps}
+\fignote{On the left \(Z\) is farthest from the edge line in its cap.
+The inner triangle has area \(d_i/2\). The two neighboring lines bound
+the outer triangle in \eqref{eq:single}. On the right the solid arrow
+gives \eqref{eq:rowexample}, using the solid edges. The dashed arrow
+gives the rotated inequality, using the dashed edges.}
+\end{figure}
+
+\subsection{Adding the Inequalities}\label{sec:weight}
+In the example we added two inequalities with equal weights.
+For an asymmetric polygon we may need unequal weights. We will also
+use the same test on a whole box of parameters. For each directional
+inequality, bound each coefficient on the left from above throughout
+the box and the right side from below. Since \(d_j\ge0\), the
+resulting weaker inequality holds for every feasible body in the box.
+Include also \eqref{eq:single} multiplied by \(-1\) when available.
+Write the resulting rows as
+\[
+            m_\nu\cdot d\ge v_\nu,
+                    \qquad d=(d_0,\ldots,d_{n-1}).
+\]
+Let \(\bar e\ge0\) bound \(e\) in \eqref{eq:cap} from above on the box.
+
+\Needspace{5\baselineskip}
+\begin{lemma}\label{lem:weight}
+If nonnegative weights \(w_\nu\) satisfy
+\begin{equation}\label{eq:dual}
+     \sum_\nu w_\nu v_\nu>
+       \bar e\max\left\{0,\ \max_j\sum_\nu w_\nu m_{\nu j}\right\},
+\end{equation}
+then no counterexample belongs to this box.
+\end{lemma}
+\begin{proof}
+Adding the weighted rows gives a lower bound on a linear function of
+\(d\). Under \(d_j\ge0\) and \(\sum_jd_j\le\bar e\), its maximum
+is obtained by putting the entire amount on a largest positive
+coefficient, or by taking \(d=0\) if none is positive. This maximum
+is the right side of \eqref{eq:dual}.
+\end{proof}
+
+The negative coefficients supplied by \eqref{eq:single} can help in
+\eqref{eq:dual}. If several directions require area at the same edge,
+adding its individual upper bound reduces the coefficient on that
+edge. We give up some of the left side of \eqref{eq:dual} in exchange
+for a smaller maximum on the right.
+
+\section{The Finite Verification}\label{sec:finite}
+We can now say exactly what remains to be checked. At most seven
+parameters determine the selected boundary points. Once these are
+fixed, \Cref{lem:weight} eliminates all the \(d_j\) at once.
+There is no restriction on how many vertices \(K\) itself may have.
+
+\begin{lemma}[Finite coverage]\label{lem:finite}
+Let \(T=22/25\). Consider the two parameter ranges
+\begin{align*}
+ n=12:\quad&
+   \ell\le D\le2,\quad 0\le x,y\le1/2,\quad
+         |a|,|c|\le1/2,\quad |b|,|h|\le1-\ell/2,\\
+ n=8:\quad&
+   2\le D\le9/4,\quad 0\le x,y\le5/8,\quad
+               a=b=c=h=0 .
+\end{align*}
+Retain the points with \(0\le y\le x\le s\) and \(e\ge0\).
+For \(n=12\) also impose \eqref{eq:coords} and both families of
+\eqref{eq:turns}, including at \(D=2\). Finitely many boxes cover
+these points, each with a weighted sum satisfying \eqref{eq:dual}.
+\end{lemma}
+
+\begin{proof}[Proof of \Cref{thm:universal} given \Cref{lem:finite}]
+A strictly convex counterexample to \eqref{eq:target}
+has the coordinates of \Cref{prop:rectangles} with \(\ell<D<9/4\)
+by \Cref{lem:det}. If \(D<2\), its
+twelve points meet the first set of bounds by \eqref{eq:coords}.
+If \(D\ge2\), use the second set, where the last four parameters
+are unused. In both cases it satisfies the geometric restrictions,
+and its nonnegative cap variables satisfy \eqref{eq:cap},
+\eqref{eq:single} whenever applicable and every valid
+\eqref{eq:test}. Since \(e>0\), \Cref{lem:finite} places it in
+a box excluded by \Cref{lem:weight}, a contradiction.
+By continuity \eqref{eq:target} holds for every body, and
+\Cref{lem:construct} supplies the claimed packing.
+\end{proof}
+
+For the computer-assisted proof of \Cref{lem:finite}, the
+program \code{check.cpp} reads proposed splits and tests and
+derives every box, bound and weighted sum itself. The code that
+chooses the tests is unnecessary for checking them.
+
+\subsection{The Subdivision}\label{sec:tree}
+The parameters are ordered as \(D,x,y,a,b,c,h\). Box endpoints are
+integers in units of \(1/Q\), where \(Q=2^{22}\).
+Round the initial endpoints outward. Each of sixteen runs checks
+the eight-point range and one sixteenth of the twelve-point range.
+Specifically, if the latter starts with \(D\) in the integer interval
+\([l,l+v]\), run \(j\), \(0\le j<16\), takes
+\[
+             [l+\lfloor jv/16\rfloor,\ l+\lfloor(j+1)v/16\rfloor].
+\]
+Successive intervals share an endpoint. The repeated eight-point
+calculation is small.
+
+Only the endpoints are on a grid. A box must cover every real point
+between them. On entering a box, intersect with
+\(0\le y\le x\le s\). For example, if \(d_+\) is the integer
+upper endpoint for \(D\), then
+\[
+                  Qx\le Qs\le(d_+-Q)/2 .
+\]
+At \(d_+=2Q+1\) the last bound is \(2\,097\,152.5\). Round
+the upper endpoint up to \(2\,097\,153\) to retain the last
+half of a grid interval.
+
+With twelve points also use \(|b|,|h|\le r\) and
+\eqref{eq:turns}. For each product inequality compare the product of
+lower bounds on the left to the product of upper bounds on the right.
+Use zero for any negative lower bound on a nonnegative factor.
+Isolate each factor in turn whenever its divisor is positive. For example,
+if \(s+ix\ge A>0\) and \((1/2+ia)(s+jy)\le B\), then
+\(r+jb\le B/A\), so \(jb\le B/A-\min r\). Round outward after
+each operation. The checker makes two passes. Each intersection
+preserves every point meeting the restrictions.
+
+On the remaining \(D\) interval bound \(e\) using \eqref{eq:polyarea}.
+Its two expressions are concave quadratics with maxima at \(2T\) and
+\(2T-1\), respectively, before restricting to the interval.
+Use the point of the interval nearest the corresponding maximizer.
+A negative maximum excludes the box.
+
+The certificate specifies one of three operations at each node.
+\begin{enumerate}
+\item Verify a geometric exclusion by one of the preceding tests.
+\item Bisect the specified interval at its integer midpoint rounded
+toward zero. Require an interior split and check both closed
+children, including the split point in both.
+\item Check one to twelve proposed inequalities over the whole box
+and verify \eqref{eq:dual} with the given positive integer weights.
+\end{enumerate}
+Require the end of the stream after the two trees.
+
+\subsection{Bounding Determinants Over a Box}\label{sec:intervals}
+In the twelve-point polygon \(P_4-P_2=(0,1)\) identically.
+Bounding the two vertices separately loses this information.
+We keep their dependence on the same seven variables.
+
+Write each parameter as its midpoint plus its half-width times a
+variable \(z_j\in[-1,1]\). Every position or edge vector is affine,
+say \(A=A_0+\sum_j A_j z_j\). For two such vectors use
+\begin{equation}\label{eq:detexp}
+ [A,B]=[A_0,B_0]+\sum_j\big([A_0,B_j]+[A_j,B_0]\big)z_j
+                            +\text{error}.
+\end{equation}
+For a scalar affine function let \(\operatorname{rad}\) be the sum
+of the absolute values of its linear coefficients. The absolute error
+in \eqref{eq:detexp} is at most
+\[
+ \operatorname{rad}(A_x)\operatorname{rad}(B_y)
+     +\operatorname{rad}(A_y)\operatorname{rad}(B_x).
+\]
+When adding expressions, add their linear parts first and their
+absolute error bounds separately. The constant term plus or minus
+the radius and error then bounds the sum.
+
+The fraction \(t\) in \(X\), and the four fractions specifying
+\(A_l,B_r\) along the two pairs of edge lines, have denominator
+\(G=2^{13}\). The first lies in \([0,1]\) and the other four in
+\([-4,4]\). With coordinate unit \(1/U\), \(U=8QG=2^{38}\),
+all affine coordinates in the calculation, including \(X/2\), are
+represented exactly. The checker requires zero remainder at each
+such division. Determinants have unit \(1/U^2\).
+
+\subsection{Checking a Proposed Inequality}\label{sec:checking}
+Use a grid of step \(1/\mathsf{P}\), where \(\mathsf{P}=2^{23}\).
+Since \(d_j\ge0\), round left-hand coefficients up and right sides down.
+Turns and gaps are nonnegative for every polygon coming from a
+counterexample, even if the box also includes infeasible points.
+
+\proofhead{Solving for nonnegative coefficients.}
+For each choice of \(l,r\), Cramer's rule in \eqref{eq:cone}
+expresses \(\alpha,\beta\) as ratios of determinants. Reverse the signs
+of numerator and denominator together if needed. For each ratio
+\(N/B\) require \(N\ge0\) and \(B>0\) throughout the box.
+Besides direct interval division use
+\begin{equation}\label{eq:ratio}
+       \mathsf{P}\,\frac NB=z+\frac{\mathsf{P}N-zB}{B},\qquad
+       z=\left\lfloor \mathsf{P}\frac{N_{\rm mid}}{B_{\rm mid}}\right\rfloor ,
+\end{equation}
+where the subscript indicates evaluation at the center.
+The last numerator in \eqref{eq:ratio} often has a much smaller radius
+after cancellation. Bound it as in \eqref{eq:detexp}. Divide its
+negative lower bound and positive upper bound, if present, by the
+lower bound for \(B\), using zero for an endpoint of the other sign.
+Intersect the resulting bounds with those from direct division.
+
+\proofhead{The two half-length chords.}
+In \(L_\sigma\) of \eqref{eq:ends} replace \(\beta\) by the midpoint
+of its enclosing interval rounded down to the coefficient grid.
+Increase the absolute error by the larger distance from that midpoint
+to either endpoint times an upper bound for
+\(\big|[B_r-A_l-X/2,E_r]\big|\). This gives, after adding both signs
+and subtracting \(2D\), an upper bound for \(L-2D\).
+For \(2C_\sigma=\beta[X,E_r]\) use a lower bound for the determinant
+times the lower endpoint for \(\beta\) if the former is nonnegative,
+and the upper endpoint otherwise. Require a positive lower bound on
+\(W\). An upper bound on \(2D-C\) and the lower bound on \(W\) give
+an upper bound on \(p\) in \Cref{lem:direction}.
+
+\proofhead{The longest chord.}
+When the upper bound on \(p\) is positive, we need coefficients
+\(q_j\) in \eqref{eq:stretch}. With two edges, solve for
+\(Z=-E_i\) as in \eqref{eq:cone}. A second option deals with a
+change of the two edges inside a box. Use three consecutive edges
+\(E_a,E_b,E_c\), with
+\[
+    d_1'=[E_a,E_b]>0,\quad d_2'=[E_b,E_c]>0,\quad
+    [E_a,Z]\ge0,\quad [Z,E_c]\ge0
+\]
+throughout. Put \(u'=[Z,E_b]\). According to its sign take
+\[
+ (q_a,q_b,q_c)=
+ \begin{cases}
+ (u'/d_1',\ [E_a,Z]/d_1',\ 0) & u'\ge0,\\
+ (0,\ [Z,E_c]/d_2',\ -u'/d_2') & u'\le0 .
+ \end{cases}
+\]
+The two formulas express \(Z\) as required. The sign need not be
+constant on the box. Take upper bounds \(A',B',C'\) valid in both
+cases. At most one outer coefficient is used at any point, so
+\[
+       \sum_j q_j g_j\le B'\bar g_b+
+                         \max\{A'\bar g_a,C'\bar g_c\}
+\]
+where bars denote upper bounds. The same observation can improve
+\(B'\). Project onto either signed coordinate for which \(E_b\)
+has a strictly positive lower bound. In that coordinate,
+\[
+       q_b\le
+       \frac{\overline Z+\max\{0,-A'\underline E_a,-C'\underline E_c\}}
+            {\underline E_b} .
+\]
+Underlines denote lower bounds. For the two-edge choice just add the
+two upper bounds on \(q_jg_j\). In either case use \(g_j=0\)
+when \(P_k\) is an endpoint of the edge.
+
+\proofhead{The final comparison.}
+We now have all the coefficients on the left of \eqref{eq:test}.
+On the right use the negative of the upper bound
+on \(L-2D\), less the upper bound on \(p\) times the upper bound on
+\(\sum_jq_jg_j\). In integer units, if \(c\) bounds
+\(\mathsf{P}U^2\sum_j q_jg_j\) and \(b\) bounds \(\mathsf{P}p\), then
+\(b\lceil c/\mathsf{P}\rceil\) bounds the product at scale \(\mathsf{P}U^2\).
+For \eqref{eq:single} require a positive denominator lower bound,
+use upper bounds on both nonnegative determinants in the numerator,
+round the first up to the coefficient grid, multiply by the second
+and divide by the denominator lower bound, rounding up again.
+Negating gives a lower bound on the right side of the row
+\(-d_i\ge-[a,b][b,c]/[a,c]\).
+
+Let the resulting integer coefficients, right sides and upper bound on
+\(e\) be \(M_{\nu j},V_\nu,E\), all at scale \(\mathsf{P}\).
+For the proposed positive integer weights \(w_\nu\) the last check is
+\[
+        \mathsf{P}\sum_\nu w_\nu V_\nu>
+                    E\max\left\{0,\max_j\sum_\nu w_\nu M_{\nu j}\right\}.
+\]
+Dividing by \(\mathsf{P}^2\) gives \eqref{eq:dual}. This completes the
+description of the checker.
+
+\begin{table}[t]
+\centering
+\caption{Verification of the Universal Bound}
+\label{tab:tree}
+\small
+\begin{tabular*}{.97\textwidth}{@{\extracolsep{\fill}}lr@{\hspace{2.3em}}lr@{}}
+\toprule
+Subdivision & Count& Verification & Count\\
+\midrule
+Roots & 32 & All inequalities & \(171\,919\,819\)\\
+Splits & \(35\,763\,407\) & \quad Of which individual cap bounds & \(12\,164\,004\)\\
+Leaves excluded by geometry & \(35\,748\) & Most rows at one leaf & 12\\
+Leaves excluded by inequalities & \(35\,727\,691\) & Greatest depth & 39\\
+\bottomrule
+\end{tabular*}
+\fignote{Counts include all sixteen copies of the eight-point calculation.
+Each split adds one leaf. The Lean proof checks the eight-point
+calculation once. It has 18 splits and 11 inequalities. Search
+choices can vary with floating-point arithmetic.}
+\end{table}
+
+\subsection{Finding and Checking the Tests}\label{sec:replay}
+\begin{proof}[Proof of \Cref{lem:finite}]
+Why start a test at a vertex \(P_k\) farthest from the line of
+edge \(i\)? Then \(X\) spans the full width of the polygon normal
+to \(E_i\). It is a longest chord of the polygon in its direction.
+Also \(-E_i\) is a nonnegative combination of the two edges
+incident to \(P_k\), since the parallel through \(P_k\) supports
+the polygon. Both gaps in \eqref{eq:stretch} vanish. As the
+polygon varies in a box, the supporting vertex may change. This
+explains the three-edge option in \Cref{sec:checking}.
+
+At the box center, move \(P_i+tE_i\) along edge \(i\).
+While the extreme chords of vector \(X/2\) meet fixed pairs
+of nonparallel edges, their endpoints are affine in \(t\).
+Minimizing the resulting quadratic determinant in \eqref{eq:need}
+suggests a direction. The generator tries up to 42 candidates
+in order of increasing estimated determinant, together with
+bounds from \eqref{eq:single}. Only the verified inequalities
+matter, even if the center is infeasible.
+
+To choose weights it estimates the rows and uses a small linear program,
+\[
+  \max_{w\ge0}\ \sum_\nu w_\nu v_\nu
+       \quad\text{subject to}\quad
+       \sum_\nu w_\nu m_{\nu j}\le1\quad(0\le j<n).
+\]
+An objective above \(\bar e\) suggests weights for \eqref{eq:dual}.
+After at most 60 simplex iterations the generator rounds the
+weights and tests them with integers. It may retry with recomputed
+rows. Failing that it bisects a longest splittable interval,
+weighting lengths by \(32,20,20,15,30,15,30\) in parameter order.
+
+Run \code{python3 stream.py} in \code{verification/universal}.
+The driver requires both generator and checker to succeed in all
+sixteen runs. The checker uses signed 128-bit integers with overflow
+trapping. It rejects invalid data, failed inequalities and short
+or extra input. The guide bounds the intermediate integers.
+A second implementation, \code{crosscheck.swift}, independently
+checked the saved choices. It evaluates the weighted inequality
+at each vertex of the simplex in \Cref{lem:weight}.
+
+All sixteen parts passed (\Cref{tab:tree}). Each of the
+\(71\,526\,846\) nodes was verified. Any point in the lemma
+starts in a root, survives each restriction and belongs to at
+least one child at every split. It must therefore reach a leaf
+where \eqref{eq:dual} holds on the entire box.
+\end{proof}
+
+\Needspace{.33\textheight}
+\section{What Remains Open}\label{sec:open}
+The rectangle in \Cref{fig:two} gives \(\Delta(H)\le A\).
+A smaller value would give a packing denser than \(\rho\) by
+\Cref{lem:construct}, contradicting \Cref{thm:hept}. Thus
+\[
+             \delta(H)=\dl(H)=\frac{|H|}{2\Delta(H)}=\rho .
+\]
+In view of the double-lattice formula in \Cref{sec:common}, the
+conjecture of \citet{Kallus} asks the following question.
+\emph{Does every plane convex body have a half-length parallelogram
+of area at most \(|K|/(2\rho)\)?} An affirmative answer would settle
+both infima in \eqref{eq:gap}. The proof of \Cref{thm:universal}
+guarantees an area at most \(25|K|/44\). The desired bound is
+about \(1.42\%\) smaller.
+
+Where do we lose area? A cap of base length \(b\) and greatest
+height \(h\) contributes only \(bh/2\) to \eqref{eq:cap}, yet
+each test may use the full height anywhere along the edge. If two
+directions require points of height \(h-\varepsilon\) a distance
+\(r\) apart, the cap contains a trapezoid of area
+\((b+r)(h-\varepsilon)/2\). For small \(\varepsilon\) this can be
+much larger than \(bh/2\). Can one use the locations of the two
+points to recover the missing area?
+
+A sharp proof must also allow for equality. In fact, the calculation
+proves the strict inequality in \eqref{eq:gap}. Increase \(T\)
+slightly, keeping the boxes, tests and weights fixed. The endpoint
+comparisons in \Cref{lem:det} are strict, so the same roots still
+suffice. The intersections in \Cref{sec:tree} are independent of
+\(T\). Where a box was excluded by a negative maximum of \(e\),
+that maximum stays negative. At a weighted leaf take
+\(\bar e=\max\{0,\max_{\rm box}e\}\). This is continuous in \(T\),
+and the rows are unchanged, so \eqref{eq:dual} persists.
+There are only finitely many comparisons. Thus a single increase
+works for all bodies.
+
+For the heptagon, every zero coefficient led to the same slide.
+In the universal problem \citet{Kallus} gives the desired bound near
+the heptagon. Can we use the boundary points and caps to show that
+every nearly extremal body lies in this neighborhood after an affine
+change of coordinates?
+
+\subsection*{Verification Materials}
+The directory \code{verification/heptagon} contains the rational
+checks, independent interpolation and symbolic verification of the
+slide identities. The two readers for \Cref{lem:finite} and
+rational checks of the polygon identities, \Cref{sec:twoexample}
+and a sample of the inequalities are in \code{verification/universal}.
+
+In \code{verification/lean}, the file \code{Manuscript/Statements.lean}
+states the results using only Mathlib. The two proofs of
+\Cref{thm:hept} use the triangulation of \Cref{sec:areas}
+and a finite-window argument, respectively. Both give periodic
+uniqueness. The formalization also proves the local result used
+in \Cref{cor:local}.
+
+For \Cref{thm:universal}, Lean first proves the implication from
+\Cref{lem:finite}. The proof of that lemma reads the same splits,
+directions and weights as the other readers. Lean reconstructs
+the inequalities with unbounded integers. The kernel checks the
+integer comparisons by reduction. The theorem
+\code{Pessimal.Certified.paper} in \code{kernel/Complete.lean}
+combines the results.
+
+\section*{Use of AI}
+ChatGPT assisted in developing the proofs, writing the verification
+programs, producing the Lean formalization and drafting the manuscript.
+
+\Needspace{.63\textheight}
+\phantomsection
+\pdfbookmark[1]{References}{references-list}
+\bibliographystyle{informs2014}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,19 @@
+PASS 3009 root and box checks using rational endpoints
+PASS control input and 11 rejections
+PASS part=0 nodes=203748 geometric=871 bundles=101004 rows=178408 upper=229 max_rows=6 depth=27 min_margin=646582886433549
+PASS part=1 nodes=526396 geometric=1707 bundles=261492 rows=642721 upper=6334 max_rows=9 depth=28 min_margin=29539814653292
+PASS part=2 nodes=1156142 geometric=3042 bundles=575030 rows=1714963 upper=37296 max_rows=10 depth=29 min_margin=7864292473262
+PASS part=3 nodes=2232078 geometric=3551 bundles=1112489 rows=3837156 upper=124123 max_rows=10 depth=30 min_margin=15501551141902
+PASS part=4 nodes=3884262 geometric=3827 bundles=1938305 rows=7588922 upper=307883 max_rows=11 depth=32 min_margin=5885326424449
+PASS part=5 nodes=5762290 geometric=4890 bundles=2876256 rows=12522882 upper=629528 max_rows=12 depth=35 min_margin=225715093171618
+PASS part=6 nodes=8494858 geometric=5879 bundles=4241551 rows=20124615 upper=1308195 max_rows=12 depth=37 min_margin=13411678587134
+PASS part=7 nodes=12194700 geometric=6423 bundles=6090928 rows=31092040 upper=2827056 max_rows=12 depth=39 min_margin=16109430207430
+PASS part=8 nodes=13889408 geometric=3708 bundles=6940997 rows=37375825 upper=3750464 max_rows=12 depth=39 min_margin=12514430621958
+PASS part=9 nodes=10863116 geometric=1513 bundles=5430046 rows=28646595 upper=2147205 max_rows=12 depth=39 min_margin=4507267222654
+PASS part=10 nodes=6817510 geometric=221 bundles=3408535 rows=16627606 upper=772961 max_rows=12 depth=35 min_margin=17448410228860
+PASS part=11 nodes=3526728 geometric=74 bundles=1763291 rows=7831702 upper=223369 max_rows=11 depth=31 min_margin=14983182192865
+PASS part=12 nodes=1389874 geometric=18 bundles=694920 rows=2734262 upper=26086 max_rows=10 depth=27 min_margin=2080643561344
+PASS part=13 nodes=457340 geometric=8 bundles=228663 rows=811909 upper=2907 max_rows=10 depth=24 min_margin=8427601892164
+PASS part=14 nodes=110068 geometric=8 bundles=55027 rows=169980 upper=217 max_rows=10 depth=21 min_margin=333179332486218
+PASS part=15 nodes=18328 geometric=8 bundles=9157 rows=20233 upper=151 max_rows=8 depth=17 min_margin=3267744760221504
+PASS both trees in all 16 parts
