@@ -4,16 +4,26 @@
 
 [Paper (PDF)](pessimal-packing.pdf) · [LaTeX source](pessimal-packing.tex) · [Proof map](context/Proof-map.md) · [Verification guide](verification/README.md)
 
-Research draft for mathematical review. The two theorems give the bounds
+How much of the plane can we cover with congruent copies of a convex body if their interiors must be disjoint? The regular heptagon \(H_7\) is conjectured to have the lowest packing density of all plane convex bodies.
+
+Write \(\delta(K)\) for the supremum of packing densities of \(K\) and \(\delta_{\mathrm{DL}}(K)\) for the supremum over double-lattice packings. A double-lattice packing places copies on two translates of the same lattice, with the copies in one family turned through 180°.
+
+**The regular heptagon.** We prove that the double-lattice packing in Figure 1 is optimal among all packings of the regular heptagon, including nonperiodic ones. Up to congruence, it is the unique doubly periodic maximizer. The exact packing density is
 
 $$
-\frac{22}{25}\ <\ \inf_K\delta_{\mathrm{DL}}(K)\
-\le\ \inf_K\delta(K)\ \le\ \delta(H_7)
-=\frac{2}{97}(-111+492u-356u^2)=0.892690686126508\ldots,
-\qquad u=\cos(\pi/7).
+\delta(H_7)=\delta_{\mathrm{DL}}(H_7)
+=\frac{2}{97}\left(-111+492\cos(\pi/7)-356\cos^2(\pi/7)\right)
+=0.892690686126508\ldots.
 $$
 
-Here \(K\) ranges over all plane convex bodies and \(H_7\) is the regular heptagon. Theorem 1 evaluates the heptagon density and proves uniqueness among doubly periodic maximizers. Theorem 2 gives a double-lattice packing of density at least \(0.88\) for every \(K\). The proof gives a uniform positive margin above this bound, without specifying its size. Whether either infimum equals the heptagon density remains open.
+**All convex bodies.** We prove that every plane convex body admits a double-lattice packing covering at least 88% of the plane. The proof gives a uniform positive margin above 88%. Combining the two results and taking both infima over all plane convex bodies gives
+
+$$
+\frac{22}{25}<\inf_K\delta_{\mathrm{DL}}(K)
+\le \inf_K\delta(K)\le \delta(H_7).
+$$
+
+Whether either infimum equals the heptagon density remains open.
 
 ## Reading the paper
 
