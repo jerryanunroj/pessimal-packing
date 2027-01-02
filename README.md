@@ -2,7 +2,7 @@
 
 **Jerry Anunrojwong** · Yale School of Management
 
-[Paper (PDF)](pessimal-packing.pdf) · [LaTeX source](pessimal-packing.tex) · [Proof map](context/Proof-map.md) · [Verification guide](verification/README.md)
+[Paper on SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7878179) · [Paper (PDF)](pessimal-packing.pdf) · [LaTeX source](pessimal-packing.tex) · [Proof map](context/Proof-map.md) · [Verification guide](verification/README.md)
 
 How much of the plane can we cover with congruent copies of a convex body if their interiors must be disjoint? The regular heptagon \(H_7\) is conjectured to have the lowest packing density of all plane convex bodies.
 
