@@ -1,6 +1,6 @@
 # Checking the universal packing bound
 
-Sections 8 and 9 of the [article](../../pessimal-packing.pdf) associate a short list of boundary points to a hypothetical counterexample. They show that the areas outside the polygon satisfy linear inequalities. Section 10 and these files rule out every parameter choice at \(T=22/25\).
+Sections 8 and 9 of the [article](../../pessimal-packing.pdf) associate a short list of boundary points to a hypothetical counterexample. They show that the areas outside the polygon satisfy linear inequalities. Section 10 and these files rule out every parameter choice at $`T=22/25`$.
 
 ## One command for the full calculation
 
@@ -47,7 +47,7 @@ python3 replay_swift.py ../../certificates --jobs 4
 
 Use `../../new-certificates` instead for a newly generated record. The command was tested with Swift 6.4. The [driver](replay_swift.py) builds [crosscheck.swift](crosscheck.swift) with `swiftc -O`, which retains integer overflow checks. Never use `-Ounchecked`. It first compares the root boxes and interval operations with rational arithmetic on 3,009 inputs. It then checks that part 0 is accepted intact and its eleven mutations are rejected. The full replay requires successful decompression, both complete trees and clean end of input in every part.
 
-The Swift program uses no C++ code. It follows the same mathematical reduction and byte format. It completes the square to bound \(e\), checks the interval restrictions and uses a stack for the subdivision. It also bounds the single-cap product in both orders and uses the centered ratio estimate for the three-edge rule. For each weighted sum it checks every vertex of the simplex in Lemma 11. The field `min_margin` is the smallest integer difference between the two sides of that final test over all weighted leaves in the part. The difference must be positive. See the [recorded replay](swift-results.txt).
+The Swift program uses no C++ code. It follows the same mathematical reduction and byte format. It completes the square to bound $`e`$, checks the interval restrictions and uses a stack for the subdivision. It also bounds the single-cap product in both orders and uses the centered ratio estimate for the three-edge rule. For each weighted sum it checks every vertex of the simplex in Lemma 11. The field `min_margin` is the smallest integer difference between the two sides of that final test over all weighted leaves in the part. The difference must be positive. See the [recorded replay](swift-results.txt).
 
 ## Guide to the programs
 

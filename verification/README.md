@@ -72,7 +72,7 @@ Use Python 3.10 or newer. The four primary scripts need only the standard librar
 )
 ```
 
-The last command checks 18 orientation triangles, 87 polynomials and 3,132 ordinary coefficients. Lemma 8 explains why 71 pure-power coefficients vanish exactly. Every other coefficient exceeds \(0.030\). Lean also proves the count and the sign assertions in [KernelH/Counts.lean](lean/KernelH/Counts.lean).
+The last command checks 18 orientation triangles, 87 polynomials and 3,132 ordinary coefficients. Lemma 8 explains why 71 pure-power coefficients vanish exactly. Every other coefficient exceeds $`0.030`$. Lean also proves the count and the sign assertions in [KernelH/Counts.lean](lean/KernelH/Counts.lean).
 
 The additional checks use `python-flint` and `sympy`. The versions used here were 0.9.0 and 1.14.0, respectively.
 
