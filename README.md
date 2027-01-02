@@ -4,9 +4,9 @@
 
 [Paper on SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7878179) · [Paper (PDF)](pessimal-packing.pdf) · [LaTeX source](pessimal-packing.tex) · [Proof map](context/Proof-map.md) · [Verification guide](verification/README.md)
 
-How much of the plane can we cover with congruent copies of a convex body if their interiors must be disjoint? The regular heptagon \(H_7\) is conjectured to have the lowest packing density of all plane convex bodies.
+How much of the plane can we cover with congruent copies of a convex body if their interiors must be disjoint? The regular heptagon $H_7$ is conjectured to have the lowest packing density of all plane convex bodies.
 
-Write \(\delta(K)\) for the supremum of packing densities of \(K\) and \(\delta_{\mathrm{DL}}(K)\) for the supremum over double-lattice packings. A double-lattice packing places copies on two translates of the same lattice, with the copies in one family turned through 180°.
+Write $\delta(K)$ for the supremum of packing densities of $K$ and $\delta_{\mathrm{DL}}(K)$ for the supremum over double-lattice packings. A double-lattice packing places copies on two translates of the same lattice, with the copies in one family turned through 180°.
 
 **The regular heptagon.** We prove that the double-lattice packing in Figure 1 is optimal among all packings of the regular heptagon, including nonperiodic ones. Up to congruence, it is the unique doubly periodic maximizer. The exact packing density is
 
